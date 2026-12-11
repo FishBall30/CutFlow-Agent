@@ -1,0 +1,882 @@
+{
+  "benchmark": "cutflow_creative_agent_v1",
+  "scenarios_count": 16,
+  "k_trials": 3,
+  "summary": [
+    {
+      "config": "A1_baseline_single_pass",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 0.0625,
+      "pass_at_1": 0.0625,
+      "pass_pow_3": 0.0625,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 0,
+      "replan_recovery_rate": null,
+      "avg_steps": 7,
+      "avg_latency_ms": 293.82,
+      "p95_latency_ms": 363.69
+    },
+    {
+      "config": "A2_multi_agent_replan",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 0.8125,
+      "pass_at_1": 0.8125,
+      "pass_pow_3": 0.8125,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 45,
+      "replan_recovery_rate": 0.8,
+      "avg_steps": 11.69,
+      "avg_latency_ms": 436.95,
+      "p95_latency_ms": 569.51
+    },
+    {
+      "config": "A3_full_cutflow_agent",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 1.0,
+      "pass_at_1": 1.0,
+      "pass_pow_3": 1.0,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 45,
+      "replan_recovery_rate": 1.0,
+      "avg_steps": 11.69,
+      "avg_latency_ms": 420.03,
+      "p95_latency_ms": 510.77
+    }
+  ],
+  "details": {
+    "A1_baseline_single_pass": [
+      {
+        "scenario_id": "S01",
+        "category": "fuzzy_prompt",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 12000ms (85%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 12000ms (85%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 12000ms (85%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S02",
+        "category": "fuzzy_prompt",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S03",
+        "category": "fuzzy_prompt",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S04",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S05",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=1:1",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=1:1",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=1:1",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S06",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S07",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "aspect_ratio_mismatch:got=9:16,expected=16:9",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S08",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S09",
+        "category": "multimodal_sync",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S10",
+        "category": "multimodal_sync",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 29440ms deviates from target 15000ms (96%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S11",
+        "category": "multimodal_sync",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 10000ms (122%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 10000ms (122%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 22230ms deviates from target 10000ms (122%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S12",
+        "category": "constraint_replan",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 24610ms deviates from target 12000ms (105%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 24610ms deviates from target 12000ms (105%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 24610ms deviates from target 12000ms (105%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S13",
+        "category": "constraint_replan",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 17940ms deviates from target 10000ms (79%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 17940ms deviates from target 10000ms (79%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 17940ms deviates from target 10000ms (79%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S14",
+        "category": "constraint_replan",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S15",
+        "category": "fault_resilience",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 23690ms deviates from target 12000ms (97%).', \"shot_01 contains forbidden '！'\", \"shot_02 contains forbidden '！'\", \"shot_03 contains forbidden '！'\", \"shot_04 contains forbidden '！'\"]",
+            "forbidden_leaked:！",
+            "missing_render_artifact"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S16",
+        "category": "fault_resilience",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ],
+          [
+            "critic_failed:['Total duration 25530ms deviates from target 10000ms (155%).']",
+            "missing_render_artifact"
+          ]
+        ]
+      }
+    ],
+    "A2_multi_agent_replan": [
+      {
+        "scenario_id": "S01",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S02",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S03",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S04",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S05",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=1:1"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=1:1"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=1:1"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S06",
+        "category": "memory_preference",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S07",
+        "category": "memory_preference",
+        "pass_at_1": false,
+        "pass_pow_3": false,
+        "trial_results": [
+          false,
+          false,
+          false
+        ],
+        "failure_reasons": [
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ],
+          [
+            "aspect_ratio_mismatch:got=9:16,expected=16:9"
+          ]
+        ]
+      },
+      {
+        "scenario_id": "S08",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S09",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S10",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S11",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S12",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S13",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S14",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S15",
+        "category": "fault_resilience",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S16",
+        "category": "fault_resilience",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      }
+    ],
+    "A3_full_cutflow_agent": [
+      {
+        "scenario_id": "S01",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S02",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S03",
+        "category": "fuzzy_prompt",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S04",
+        "category": "memory_preference",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S05",
+        "category": "memory_preference",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S06",
+        "category": "memory_preference",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S07",
+        "category": "memory_preference",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S08",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S09",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S10",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S11",
+        "category": "multimodal_sync",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S12",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S13",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S14",
+        "category": "constraint_replan",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S15",
+        "category": "fault_resilience",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      },
+      {
+        "scenario_id": "S16",
+        "category": "fault_resilience",
+        "pass_at_1": true,
+        "pass_pow_3": true,
+        "trial_results": [
+          true,
+          true,
+          true
+        ],
+        "failure_reasons": []
+      }
+    ]
+  }
+}

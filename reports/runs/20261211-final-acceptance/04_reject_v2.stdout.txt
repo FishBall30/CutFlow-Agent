@@ -1,0 +1,35 @@
+{"thread_id": "review_acb4512f18", "status": "paused", "version": 2, "critic_feedback": {"passed": true, "overall_score": 1.0, "issues": [], "suggestions": [], "subscores": {"schema": 1.0, "duration": 1.0, "compliance": 1.0, "coverage": 1.0}}, "review_status": "pending", "shots": [{"order": 1, "duration_ms": 3000, "narration": "海风轻轻吹过", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\frames\\e2536b578d3a_shot_01_v2.png"}, {"order": 2, "duration_ms": 3000, "narration": "旅行风景Vlog主。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\frames\\145f51a4a241_shot_02_r1.png"}, {"order": 3, "duration_ms": 3000, "narration": "旅行风景Vlog情。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\frames\\145f51a4a241_shot_03_r1.png"}, {"order": 4, "duration_ms": 3000, "narration": "旅行风景Vlog高。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\frames\\145f51a4a241_shot_04_r1.png"}]}
+{
+  "thread_id": "review_acb4512f18",
+  "status": "rejected",
+  "version": 2,
+  "refinement": {
+    "instruction": "把第1个镜头文案改为「海风轻轻吹过」",
+    "from_version": 1,
+    "to_version": 2,
+    "regenerated_frames": [
+      "shot_01"
+    ],
+    "regenerated_audio": [
+      "shot_01"
+    ],
+    "reused_frames": 3,
+    "reused_audio": 3,
+    "trimmed_narrations": [],
+    "tone_scopes": [],
+    "export_recomposed": false
+  },
+  "review_history": [
+    {
+      "decision": "approve",
+      "draft_version": 1,
+      "created_at": 1796976708.43866
+    },
+    {
+      "decision": "reject",
+      "draft_version": 2,
+      "created_at": 1796976709.0253482
+    }
+  ],
+  "render_artifacts": null
+}

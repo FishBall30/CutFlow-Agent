@@ -4,6 +4,8 @@
 
 **Day3与最终验收**：[质量门禁、显式审片和评测原理](docs/day3_walkthrough.md)。质量不合格且重规划预算耗尽时返回 `quality_rejected`，保留失败草稿及原因，禁止导出。人工审片的批准/拒绝绑定当前版本，修改后再次等待批准。`scripts/run_day3_acceptance.py` 保存全套测试、八步独立进程审片、媒体解码、历史资产哈希和144条离线消融轨迹；源码SHA及摘要在运行前后比对。
 
+[最终正式报告](docs/experiments/day3_final_acceptance_2026-12-11.md)：2026-12-11在干净实现 `e8eae5d` 上 **76项测试通过（63.79秒）**；八步跨进程审片通过，最终AVI真实解码96帧/8fps，主WAV为12秒，20个历史资产摘要保持不变。144条规则消融的pass^3分别为6.25%／81.25%／100%，失败轨迹完整保留；它们不是外部模型或官方基准成绩。
+
 Day2补充验收：公开CLI新增`refine --workspace ... --thread-id ... --instruction ... --expected-version N`；局部组合指令有明确作用范围，支持不同工作目录下的独立进程继续编辑。`scripts/run_day2_acceptance.py`在干净提交上执行全量测试及六次CLI场景，保存版本、素材SHA-256与预期失败日志。详见上述逐步教程。
 
 [Day2正式报告](docs/experiments/day2_acceptance_2026-12-11.md)：**63项测试通过**，6次独立CLI验证v1→v4；指定第2镜头的组合修改重建1图/1音、复用3图/3音，32个版本资产哈希保留。运行日期为12月11日。

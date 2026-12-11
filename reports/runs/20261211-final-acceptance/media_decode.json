@@ -1,0 +1,9 @@
+{
+  "decoded_avi_frames": 96,
+  "avi_fps": 8.0,
+  "master_audio_ms": 12000.0,
+  "png_count": 4,
+  "subtitle_matches_final_caption": true,
+  "prior_revision_hashes_unchanged": true,
+  "tracked_artifact_hashes": 20
+}

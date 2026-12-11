@@ -1,0 +1,316 @@
+{
+  "started_at": "2026-12-11T16:10:42.848437+08:00",
+  "code_sha": "e8eae5d10d0652b5a9e9aa02c31fbb455c104bbb",
+  "source_hashes": {
+    "pyproject.toml": "052d4b26d5e556c7ac3d89b93636dc6a3cfd85761f132b90204aa228a9b05927",
+    "requirements-repro.txt": "831310d735efba75752bf16b54097c49ad32bd2da01c20758e45eec6a2a461fa",
+    "scripts/demo_hitl_cli.py": "34cec0f95c69fda0c2c0d5503b44cc038b4dba0ec7cf595d3cebdd6d9fd09ef1",
+    "scripts/run_day1_eval.py": "0ff8661337472959a2d6132413b59d87f153f078561b5a1c8c7f741728089a45",
+    "scripts/run_day2_acceptance.py": "b16a4d8c3352479db17c447715bfc3e0e2da1beed110d843a9602f019a0deb4a",
+    "scripts/run_day3_acceptance.py": "02fb385410a20bbb9f3608aff986c3d98daeae70e9319a826ebcb849cc87abfc",
+    "scripts/run_refinement_eval.py": "47d5d359d3dd25d2f40f0a5d7b3874838dfef63ba68fa9077fc7270262fb0925",
+    "src/cutflow_agent/__init__.py": "9c00b282cd8f44a3724a954186d56ed6aa18e3fd066822fc2f7f84dfbe938602",
+    "src/cutflow_agent/cli.py": "4a0389c831cf321ac438eb0c801c1a48c9c430610c41ba98a47c07b6ae7529c7",
+    "src/cutflow_agent/evaluator.py": "b54bf553d798fdb3a51e92aed994102b53da7999e8048e6f7ef11752a3e1dc1d",
+    "src/cutflow_agent/llm_client.py": "ced1dfdcb45f36926c2f0eeb43ad2292384fe8406e594c92c1b25caf4da97904",
+    "src/cutflow_agent/mcp_protocol.py": "5cb08bd7d98801dc6488c8396758d25a3feb6ec1eae8eec81aed5ce897b1f3f4",
+    "src/cutflow_agent/media_engine.py": "dbc279f9b4292a6b71fa4cb39b378934cbc04f4f2cadda07124c6f26ce0d4730",
+    "src/cutflow_agent/memory.py": "b8fb44b3219b83e3cee32da04a984f9f8a6283d6f0a65630c9162226e3dfe538",
+    "src/cutflow_agent/models.py": "b5bfa08f131c60bdc5134c960b7a81523b9e8a70b3968c41376c33824dfac24e",
+    "src/cutflow_agent/rag.py": "7f24f2acdaac8fba292919bff972813cb66292d034a6f6e238fd578e1928e5d3",
+    "src/cutflow_agent/refinement.py": "371403d5b11b9af986398a8c3ce7385f674c37b619de5ccda6a707ec78dbd033",
+    "src/cutflow_agent/state_graph.py": "a2c1f9d6fa9ddc3d21927114bc209f01b4c20d3c050749155865a6cb6c91cfc8",
+    "src/cutflow_agent/timeline.py": "b2a306983622326503620f1c2c224ab7060111274d429d8c16a223b676259c2a",
+    "src/cutflow_agent/workflow.py": "2a65f4339ee8ab2de0208bab38480d4449b34e57e251b3d24bae9750e337d85c",
+    "tests/test_day3_review.py": "b8da650971b73786b613ed0c06b94a02f62c23d0634af9a1dbdf03a1dca5e0c7",
+    "tests/test_llm_strict.py": "38c83fecc67ce1c906d8f1e7e0db3094dd86c667ec616cafbe5ce567f9756cf8",
+    "tests/test_mcp_protocol.py": "2bcd4e0ef6da389101c6b60b3c3fc441be6fd7441d9f535d4e838f2331e27d41",
+    "tests/test_media_integrity.py": "5f89e225a3025d9f504a58ccf2e29251f0d6f3e2433de7c204a830b43a7b74bf",
+    "tests/test_memory_and_rag.py": "84d76b382bc244bfa278a7cbd424f8ea7e2d2e55f2a8fbc127c376b094bfc51f",
+    "tests/test_refinement.py": "2046bebf071cb051ef1ad4b05ffb321edd28bb8544e41496bedbbdee20d58401",
+    "tests/test_refinement_cli.py": "7965b4330153075bd292164ca73da21bbfabeb8c9aeb5c0b46092cdd9edbdb7b",
+    "tests/test_state_graph.py": "f9cace4dc829cd68400498d99fc537155a2f79d7307c3680a87dc8cd1b6baba3",
+    "tests/test_timeline.py": "eaf30e1c262baab172db768ce9c30c87a2fc5ee13652a623a7b2ad53630fd016",
+    "tests/test_workflow_e2e.py": "e0c2a44ab1b89ef90e3d44e9c883814ecd6e13ae2caf2f75c7e84162c0be4b4a"
+  },
+  "clean_before_run": true,
+  "status_before_run": "",
+  "status": "passed",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_llm_tested": false,
+  "pytest_skipped": false,
+  "ablation_skipped": false,
+  "development_mode": false,
+  "cases": [
+    {
+      "name": "pytest",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-v"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 64043.994
+    },
+    {
+      "name": "01_pause",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--pause-only"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 655.094
+    },
+    {
+      "name": "02_approve_v1",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--decision",
+        "approve",
+        "--expected-version",
+        "1"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 364.119
+    },
+    {
+      "name": "03_edit_and_pause",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--instruction",
+        "把第1个镜头文案改为「海风轻轻吹过」",
+        "--expected-version",
+        "1",
+        "--pause-only"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 231.692
+    },
+    {
+      "name": "04_reject_v2",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--decision",
+        "reject",
+        "--expected-version",
+        "2"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 181.494
+    },
+    {
+      "name": "05_bare_resume_blocked",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "-c",
+        "import sys,json\nfrom cutflow_agent.workflow import CutFlowOrchestrator\na=CutFlowOrchestrator(sys.argv[1])\ntry:\n    try:\n        a.resume(sys.argv[2])\n    except ValueError as exc:\n        assert 'rejected' in str(exc)\n        print(json.dumps({'status':'expected_rejection','error_type':type(exc).__name__}))\n    else:\n        raise AssertionError('Bare resume bypassed human rejection')\nfinally:\n    a.long_term_memory.close(); a.checkpointer.close()\n",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "review_acb4512f18"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 241.996
+    },
+    {
+      "name": "06_revise_rejected_draft",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--instruction",
+        "把第1个镜头文案改为「海风掠过窗边」",
+        "--expected-version",
+        "2",
+        "--pause-only"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 298.238
+    },
+    {
+      "name": "07_stale_approval_rejected",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--decision",
+        "approve",
+        "--expected-version",
+        "2"
+      ],
+      "expected_exit": 1,
+      "exit_code": 1,
+      "elapsed_ms": 165.139
+    },
+    {
+      "name": "08_approve_v3",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\.venv\\Scripts\\python.exe",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\scripts\\demo_hitl_cli.py",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+        "--thread-id",
+        "review_acb4512f18",
+        "--decision",
+        "approve",
+        "--expected-version",
+        "3"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "elapsed_ms": 297.093
+    }
+  ],
+  "workspace": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance",
+  "media_backend": "Pillow cards, synthetic test tones, silent OpenCV AVI",
+  "pytest_exit_code": 0,
+  "ablation_summary": [
+    {
+      "config": "A1_baseline_single_pass",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 0.0625,
+      "pass_at_1": 0.0625,
+      "pass_pow_3": 0.0625,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 0,
+      "replan_recovery_rate": null,
+      "avg_steps": 7,
+      "avg_latency_ms": 293.82,
+      "p95_latency_ms": 363.69
+    },
+    {
+      "config": "A2_multi_agent_replan",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 0.8125,
+      "pass_at_1": 0.8125,
+      "pass_pow_3": 0.8125,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 45,
+      "replan_recovery_rate": 0.8,
+      "avg_steps": 11.69,
+      "avg_latency_ms": 436.95,
+      "p95_latency_ms": 569.51
+    },
+    {
+      "config": "A3_full_cutflow_agent",
+      "scenarios": 16,
+      "k_trials": 3,
+      "trial_completion_rate": 1.0,
+      "pass_at_1": 1.0,
+      "pass_pow_3": 1.0,
+      "timeline_schema_valid_rate": 1.0,
+      "tool_call_success_rate": 1.0,
+      "replan_triggered": 45,
+      "replan_recovery_rate": 1.0,
+      "avg_steps": 11.69,
+      "avg_latency_ms": 420.03,
+      "p95_latency_ms": 510.77
+    }
+  ],
+  "thread_id": "review_acb4512f18",
+  "review_history": [
+    {
+      "decision": "approve",
+      "draft_version": 1,
+      "created_at": 1796976708.43866
+    },
+    {
+      "decision": "reject",
+      "draft_version": 2,
+      "created_at": 1796976709.0253482
+    },
+    {
+      "decision": "approve",
+      "draft_version": 3,
+      "created_at": 1796976709.9167392
+    }
+  ],
+  "media_verification": {
+    "decoded_avi_frames": 96,
+    "avi_fps": 8.0,
+    "master_audio_ms": 12000.0,
+    "png_count": 4,
+    "subtitle_matches_final_caption": true,
+    "prior_revision_hashes_unchanged": true,
+    "tracked_artifact_hashes": 20
+  },
+  "final_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\renders\\draft_68729aa15a\\v3\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\renders\\draft_68729aa15a\\v3\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\renders\\draft_68729aa15a\\v3\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T161042848437+0800-day3-acceptance\\renders\\draft_68729aa15a\\v3\\preview.avi",
+    "video_frames_written": 96,
+    "total_duration_ms": 12000
+  },
+  "code_sha_after_run": "e8eae5d10d0652b5a9e9aa02c31fbb455c104bbb",
+  "source_hashes_after_run": {
+    "pyproject.toml": "052d4b26d5e556c7ac3d89b93636dc6a3cfd85761f132b90204aa228a9b05927",
+    "requirements-repro.txt": "831310d735efba75752bf16b54097c49ad32bd2da01c20758e45eec6a2a461fa",
+    "scripts/demo_hitl_cli.py": "34cec0f95c69fda0c2c0d5503b44cc038b4dba0ec7cf595d3cebdd6d9fd09ef1",
+    "scripts/run_day1_eval.py": "0ff8661337472959a2d6132413b59d87f153f078561b5a1c8c7f741728089a45",
+    "scripts/run_day2_acceptance.py": "b16a4d8c3352479db17c447715bfc3e0e2da1beed110d843a9602f019a0deb4a",
+    "scripts/run_day3_acceptance.py": "02fb385410a20bbb9f3608aff986c3d98daeae70e9319a826ebcb849cc87abfc",
+    "scripts/run_refinement_eval.py": "47d5d359d3dd25d2f40f0a5d7b3874838dfef63ba68fa9077fc7270262fb0925",
+    "src/cutflow_agent/__init__.py": "9c00b282cd8f44a3724a954186d56ed6aa18e3fd066822fc2f7f84dfbe938602",
+    "src/cutflow_agent/cli.py": "4a0389c831cf321ac438eb0c801c1a48c9c430610c41ba98a47c07b6ae7529c7",
+    "src/cutflow_agent/evaluator.py": "b54bf553d798fdb3a51e92aed994102b53da7999e8048e6f7ef11752a3e1dc1d",
+    "src/cutflow_agent/llm_client.py": "ced1dfdcb45f36926c2f0eeb43ad2292384fe8406e594c92c1b25caf4da97904",
+    "src/cutflow_agent/mcp_protocol.py": "5cb08bd7d98801dc6488c8396758d25a3feb6ec1eae8eec81aed5ce897b1f3f4",
+    "src/cutflow_agent/media_engine.py": "dbc279f9b4292a6b71fa4cb39b378934cbc04f4f2cadda07124c6f26ce0d4730",
+    "src/cutflow_agent/memory.py": "b8fb44b3219b83e3cee32da04a984f9f8a6283d6f0a65630c9162226e3dfe538",
+    "src/cutflow_agent/models.py": "b5bfa08f131c60bdc5134c960b7a81523b9e8a70b3968c41376c33824dfac24e",
+    "src/cutflow_agent/rag.py": "7f24f2acdaac8fba292919bff972813cb66292d034a6f6e238fd578e1928e5d3",
+    "src/cutflow_agent/refinement.py": "371403d5b11b9af986398a8c3ce7385f674c37b619de5ccda6a707ec78dbd033",
+    "src/cutflow_agent/state_graph.py": "a2c1f9d6fa9ddc3d21927114bc209f01b4c20d3c050749155865a6cb6c91cfc8",
+    "src/cutflow_agent/timeline.py": "b2a306983622326503620f1c2c224ab7060111274d429d8c16a223b676259c2a",
+    "src/cutflow_agent/workflow.py": "2a65f4339ee8ab2de0208bab38480d4449b34e57e251b3d24bae9750e337d85c",
+    "tests/test_day3_review.py": "b8da650971b73786b613ed0c06b94a02f62c23d0634af9a1dbdf03a1dca5e0c7",
+    "tests/test_llm_strict.py": "38c83fecc67ce1c906d8f1e7e0db3094dd86c667ec616cafbe5ce567f9756cf8",
+    "tests/test_mcp_protocol.py": "2bcd4e0ef6da389101c6b60b3c3fc441be6fd7441d9f535d4e838f2331e27d41",
+    "tests/test_media_integrity.py": "5f89e225a3025d9f504a58ccf2e29251f0d6f3e2433de7c204a830b43a7b74bf",
+    "tests/test_memory_and_rag.py": "84d76b382bc244bfa278a7cbd424f8ea7e2d2e55f2a8fbc127c376b094bfc51f",
+    "tests/test_refinement.py": "2046bebf071cb051ef1ad4b05ffb321edd28bb8544e41496bedbbdee20d58401",
+    "tests/test_refinement_cli.py": "7965b4330153075bd292164ca73da21bbfabeb8c9aeb5c0b46092cdd9edbdb7b",
+    "tests/test_state_graph.py": "f9cace4dc829cd68400498d99fc537155a2f79d7307c3680a87dc8cd1b6baba3",
+    "tests/test_timeline.py": "eaf30e1c262baab172db768ce9c30c87a2fc5ee13652a623a7b2ad53630fd016",
+    "tests/test_workflow_e2e.py": "e0c2a44ab1b89ef90e3d44e9c883814ecd6e13ae2caf2f75c7e84162c0be4b4a"
+  },
+  "code_sha_unchanged": true,
+  "source_hashes_unchanged": true,
+  "finished_at": "2026-12-11T16:12:54.046466+08:00"
+}
