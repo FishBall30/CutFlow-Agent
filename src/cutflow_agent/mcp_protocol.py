@@ -11,6 +11,7 @@ Implements the core MCP 2024-11-05 JSON-RPC 2.0 contract:
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 import time
@@ -64,13 +65,10 @@ def validate_and_coerce_arguments(
             continue
         expected = spec.get("type")
         val = cleaned[key]
-        if expected == "integer" and not isinstance(val, int):
-            if auto_repair:
-                try:
-                    cleaned[key] = int(float(val))
-                    repairs.append(f"coerced_int:{key}")
-                except (TypeError, ValueError) as exc:
-                    raise SchemaValidationError(f"Parameter '{key}' must be integer.") from exc
+        if expected == "integer" and type(val) is not int:
+            if auto_repair and isinstance(val, str) and re.fullmatch(r"[+-]?\d+", val):
+                cleaned[key] = int(val)
+                repairs.append(f"coerced_int:{key}")
             else:
                 raise SchemaValidationError(f"Parameter '{key}' must be integer.")
         elif expected == "number" and not isinstance(val, (int, float)):
@@ -94,6 +92,15 @@ def validate_and_coerce_arguments(
                 repairs.append(f"coerced_bool:{key}")
             else:
                 raise SchemaValidationError(f"Parameter '{key}' must be boolean.")
+        elif expected == "array":
+            if not isinstance(val, list):
+                raise SchemaValidationError(f"Parameter '{key}' must be array.")
+            if spec.get("items", {}).get("type") == "string" and any(not isinstance(item, str) for item in val):
+                raise SchemaValidationError(f"Parameter '{key}' must contain strings.")
+        elif expected == "object" and not isinstance(val, dict):
+            raise SchemaValidationError(f"Parameter '{key}' must be object.")
+        if expected == "number" and (isinstance(cleaned[key], bool) or not math.isfinite(cleaned[key])):
+            raise SchemaValidationError(f"Parameter '{key}' must be finite number.")
 
         enum_vals = spec.get("enum")
         if enum_vals and cleaned[key] not in enum_vals:
@@ -329,7 +336,10 @@ class MCPServer:
 
 
 class MCPClient:
-    """Resilient MCP client supporting retries with exponential backoff."""
+    """Local MCP client supporting a bounded number of immediate retries.
+
+    No remote transport/backoff policy is implied by this in-process client.
+    """
 
     def __init__(self, server: MCPServer, max_retries: int = 2) -> None:
         self._server = server
@@ -566,7 +576,7 @@ def build_creative_mcp_server(
                 "properties": {
                     "text": {"type": "string"},
                     "style": {"type": "string", "enum": ["warm", "energetic", "concise"], "default": "warm"},
-                    "forbidden_patterns": {"type": "array", "default": []},
+                    "forbidden_patterns": {"type": "array", "items": {"type": "string"}, "default": []},
                 },
                 "required": ["text"],
             },

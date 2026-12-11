@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import struct
 import wave
 from pathlib import Path
@@ -20,7 +21,7 @@ from .models import AspectRatio, TimelineDraft
 from .timeline import CANVAS_BY_RATIO, TimelineCompiler
 
 try:
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 except ImportError:  # pragma: no cover
     Image = None  # type: ignore[assignment]
     ImageDraw = None  # type: ignore[assignment]
@@ -118,6 +119,31 @@ def generate_storyboard_frame(
     if Image is not None and ImageDraw is not None:
         img = Image.new("RGB", (width, height))
         draw = ImageDraw.Draw(img)
+        configured = os.environ.get("CUTFLOW_FONT_PATH")
+        candidates = [Path(configured)] if configured else [
+            Path("C:/Windows/Fonts/msyh.ttc"), Path("C:/Windows/Fonts/simhei.ttf"),
+            Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")]
+        font_path = next((p for p in candidates if p.is_file()), None)
+        if configured and font_path is None:
+            raise RuntimeError("CUTFLOW_FONT_PATH does not point to a readable font file.")
+        font = ImageFont.truetype(str(font_path), max(12, width // 25)) if font_path else ImageFont.load_default()
+        cjk_rendered = font_path is not None
+
+        def text_lines(text: str, x: int, y: int, limit: int, color: tuple) -> None:
+            if not cjk_rendered and any(ord(ch) > 127 for ch in text):
+                text = "[CJK font unavailable; see PNG text metadata]"
+            lines, line = [], ""
+            for char in text:
+                if draw.textbbox((0, 0), line + char, font=font)[2] > width - 2 * x:
+                    lines.append(line)
+                    line = char
+                else:
+                    line += char
+            lines.append(line)
+            for index, line in enumerate(lines[:limit]):
+                if index == limit - 1 and len(lines) > limit:
+                    line = line[:-1] + "…" if cjk_rendered else line[:-3] + "..."
+                draw.text((x, y + index * (max(12, width // 25) + 5)), line, fill=color, font=font)
         for y in range(height):
             ratio = y / max(1, height - 1)
             r = int(top_rgb[0] * (1 - ratio) + bot_rgb[0] * ratio)
@@ -128,18 +154,20 @@ def generate_storyboard_frame(
         # Rule-of-thirds safe framing guide + shot header card
         pad = max(12, width // 18)
         draw.rectangle([pad, pad, width - pad, height - pad], outline=(255, 255, 255), width=2)
-        draw.rectangle([pad + 8, pad + 8, width - pad - 8, pad + 56], fill=(15, 23, 42))
-        ascii_prompt = visual_prompt.encode("ascii", "ignore").decode("ascii").strip() or "Visual Scene"
-        draw.text((pad + 16, pad + 18), f"CUTFLOW | {shot_id} | {mood.upper()} | {aspect_ratio}", fill=(255, 255, 255))
-        draw.text((pad + 16, pad + 36), ascii_prompt[:46], fill=(203, 213, 225))
+        draw.rectangle([pad + 8, pad + 8, width - pad - 8, pad + 118], fill=(15, 23, 42))
+        text_lines(f"CUTFLOW | {mood.upper()} | {aspect_ratio}", pad + 16, pad + 16, 1, (255, 255, 255))
+        text_lines(visual_prompt, pad + 16, pad + 44, 3, (203, 213, 225))
 
         # Bottom subtitle safe-area indicator
         sub_top = int(height * 0.78)
         draw.rectangle([pad + 8, sub_top, width - pad - 8, height - pad - 12], fill=(15, 23, 42))
-        ascii_narration = narration.encode("ascii", "ignore").decode("ascii").strip() or f"Caption len={len(narration)} chars"
-        draw.text((pad + 16, sub_top + 14), f"SUB: {ascii_narration[:44]}", fill=(250, 204, 21))
+        text_lines(narration, pad + 16, sub_top + 14, 3, (250, 204, 21))
 
-        img.save(out, format="PNG")
+        metadata = PngImagePlugin.PngInfo()
+        metadata.add_itxt("visual_prompt", visual_prompt)
+        metadata.add_itxt("narration", narration)
+        metadata.add_itxt("cjk_rendered", str(cjk_rendered).lower())
+        img.save(out, format="PNG", pnginfo=metadata)
     else:  # pragma: no cover
         raise RuntimeError("Pillow is required for valid PNG rendering; install cutflow-agent[media].")
 
@@ -148,6 +176,7 @@ def generate_storyboard_frame(
         "width": width,
         "height": height,
         "bytes": out.stat().st_size,
+        "cjk_rendered": cjk_rendered,
     }
 
 
@@ -160,6 +189,27 @@ def compose_timeline_artifacts(
 ) -> dict[str, Any]:
     """Exports draft_content.json, subtitles.srt, master_audio.wav, and preview.avi."""
     out_dir = Path(output_dir)
+    # Check persisted inputs again after a HITL pause; missing media is a failed export.
+    video_track = draft.get_track("video")
+    for clip in video_track.clips if video_track else []:
+        source = Path(clip.source_uri)
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing storyboard frame for {clip.clip_id}")
+        if Image is None:
+            raise RuntimeError("Pillow is required to validate storyboard media.")
+        with Image.open(source) as img:
+            img.verify()
+    audio_track = draft.get_track("audio")
+    for clip in audio_track.clips if audio_track else []:
+        source = Path(clip.source_uri)
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing audio for {clip.clip_id}")
+        with wave.open(str(source), "rb") as rf:
+            if (rf.getnchannels(), rf.getsampwidth(), rf.getframerate(), rf.getcomptype()) != (1, 2, 16000, "NONE"):
+                raise ValueError(f"Unsupported PCM format for {clip.clip_id}; expected mono 16-bit 16kHz.")
+            raw = rf.readframes(rf.getnframes())
+            if len(raw) != rf.getnframes() * 2 or len(raw) / 32 + 1 < clip.duration_ms:
+                raise ValueError(f"Truncated or short audio for {clip.clip_id}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     import json
@@ -181,8 +231,6 @@ def compose_timeline_artifacts(
         buf = bytearray(total_samples * 2)
         for clip in audio_track.clips:
             src = Path(clip.source_uri)
-            if not src.exists():
-                continue
             with wave.open(str(src), "rb") as rf:
                 raw = rf.readframes(rf.getnframes())
             offset_bytes = int(sample_rate * (clip.start_ms / 1000.0)) * 2
@@ -212,14 +260,11 @@ def compose_timeline_artifacts(
             loaded_frames: list[tuple[Any, int]] = []
             for clip in video_track.clips:
                 src = Path(clip.source_uri)
-                if src.exists():
-                    frame = cv2.imread(str(src))
-                    if frame is not None:
-                        frame = cv2.resize(frame, (target_w, target_h))
-                    else:
-                        frame = np.zeros((target_h, target_w, 3), dtype=np.uint8)
-                else:
-                    frame = np.full((target_h, target_w, 3), 36, dtype=np.uint8)
+                frame = cv2.imread(str(src))
+                if frame is None:
+                    writer.release()
+                    raise ValueError(f"Cannot decode storyboard frame for {clip.clip_id}")
+                frame = cv2.resize(frame, (target_w, target_h))
                 n_frames = max(2, int(round((clip.duration_ms / 1000.0) * preview_fps)))
                 loaded_frames.append((frame, n_frames))
 

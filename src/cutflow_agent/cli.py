@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             "steps_executed": res.steps_executed,
             "critic_feedback": res.state.get("critic_feedback"),
             "render_artifacts": res.state.get("render_artifacts"),
+            "planner_calls": res.state.get("planner_calls", []),
         }
         print(json.dumps(output, ensure_ascii=False, indent=2))
         orch.long_term_memory.close()

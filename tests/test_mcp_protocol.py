@@ -75,3 +75,18 @@ def test_no_fake_png_when_pillow_unavailable(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="Pillow"):
         media_engine.generate_storyboard_frame("s", "sea", "caption", output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize("value", [True, "3.9", 3.9, "nan", float("inf")])
+def test_integer_coercion_cannot_change_value(value):
+    from cutflow_agent.mcp_protocol import validate_and_coerce_arguments
+    with pytest.raises(SchemaValidationError):
+        validate_and_coerce_arguments({"properties": {"count": {"type": "integer"}}}, {"count": value})
+
+
+@pytest.mark.parametrize("patterns", ["abc", [123], {}])
+def test_forbidden_patterns_require_string_array(tmp_path, patterns):
+    client = MCPClient(build_creative_mcp_server(tmp_path))
+    client.initialize()
+    with pytest.raises(SchemaValidationError):
+        client.call_tool("rewrite_caption", {"text": "abc", "forbidden_patterns": patterns})

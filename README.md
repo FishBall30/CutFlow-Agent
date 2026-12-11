@@ -108,6 +108,10 @@ agent.checkpointer.close()
 
 跨进程人工审片：先运行 `python scripts/demo_hitl_cli.py --pause-only`，保存输出的 `thread_id`；再运行 `python scripts/demo_hitl_cli.py --thread-id <ID> --instruction "把第1个镜头文案改为「海风轻轻吹过」"`。SQLite 只恢复状态，不提供外部副作用 exactly-once；同一 thread 的执行仍应串行化，CAS 防止并发编辑静默覆盖但不替代分布式租约。
 
+出片前重新检查每张分镜图和每段WAV；缺失、损坏、PCM格式不符均失败，修复文件后可从失败checkpoint继续。中文卡片在Windows使用系统微软雅黑/黑体，不复制字体入库；Linux可安装Noto CJK，或设置`CUTFLOW_FONT_PATH`为已授权的CJK字体文件。无CJK字体时卡片显示明确提示，原文保存在PNG的`visual_prompt`/`narration`元数据，绝不默删中文。
+
+在线Planner仅允许HTTPS远端或HTTP回环测试端点，拒绝重定向及URL内凭据，防止Bearer令牌随重定向转发。MCP只允许无损整数字符串转换，数组/对象类型错误拒绝；进程内客户端采用有限次数立即重试，没有远端指数退避或分布式幂等承诺。
+
 ## 5. 实验记录与迭代路线
 
 - **Day 1（2026-12-11）**：完成核心 StateGraph 运行时、Timeline DSL、原生 MCP Server/Client、混合检索 RAG、双层记忆、多模态合成渲染与 16 场景离线消融评测（实测数据见 `docs/experiments/day1_ablation_eval.md` 与 `reports/runs/day1_eval/`）。

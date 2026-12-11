@@ -13,6 +13,7 @@ import random
 import re
 import urllib.error
 import urllib.request
+import urllib.parse
 from dataclasses import dataclass
 from typing import Any
 
@@ -254,6 +255,11 @@ class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
         self.config = config or LLMConfig.from_env()
         self.allow_fallback = allow_fallback
         self.calls: list[dict[str, Any]] = []
+        parsed = urllib.parse.urlsplit(self.config.base_url)
+        if parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.hostname:
+            raise ValueError("API base URL must not include credentials, query or fragment.")
+        if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}):
+            raise ValueError("API endpoint requires HTTPS except for a loopback test server.")
 
     def _failure(self, category: str) -> None:
         self.calls.append({"source": "fallback" if self.allow_fallback else "error", "category": category})
@@ -284,7 +290,8 @@ class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.config.timeout_s) as resp:
+            opener = urllib.request.build_opener(_NoRedirect)
+            with opener.open(req, timeout=self.config.timeout_s) as resp:
                 raw = resp.read(1024 * 1024 + 1)
                 if len(raw) > 1024 * 1024:
                     raise ValueError("response_too_large")
@@ -346,3 +353,10 @@ class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
                 self._failure("invalid_storyboard_schema")
         # Fallback is explicit and recorded; HTTP fixture is not proof of external LLM inference.
         return super().plan_storyboard(brief, critic_feedback=critic_feedback, attempt=attempt, seed=seed)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never forward bearer credentials through an upstream redirect."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "Redirect rejected", headers, fp)
