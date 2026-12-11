@@ -1,5 +1,7 @@
 # CutFlow-Agent
 
+**复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [最终45项验证](docs/experiments/final_verification_2026-12-11.md) · [实测与边界对照](docs/eval_comparison.md)。本轮已完成局部改稿、跨进程HITL及本地网关联调；外部LLM未测。
+
 > 面向短视频与多模态内容创作场景（如剪映 / CapCut / 即梦 / 醒图）的**多智能体创作编排、原生 MCP 媒体工具引擎与 τ-bench 风格评测系统**。
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)

@@ -1,0 +1,11 @@
+{
+  "timestamp_cst": "2026-12-11T12:38:55.887211+08:00",
+  "code_sha": "95493dc407868d5739771871f8234947c5d7db66",
+  "clean_before_run": true,
+  "command": "python -m pytest -q",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "exit_code": 0,
+  "external_llm_tested": false,
+  "mode": "isolated local venv; fixture and deterministic tests"
+}
