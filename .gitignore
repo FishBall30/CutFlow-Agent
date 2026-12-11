@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local runtime artifacts
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+artifacts/
+outputs/
+*.mp4
+*.avi
+*.wav
+*.png
+
+# Keep verified reports and docs tracked
+!reports/runs/**
+!docs/**
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
