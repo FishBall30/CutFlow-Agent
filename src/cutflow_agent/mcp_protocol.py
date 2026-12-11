@@ -420,7 +420,7 @@ def build_creative_mcp_server(
     album_rag: CloudAlbumRAG | None = None,
 ) -> MCPServer:
     """Creates a ready-to-use Creative Media MCP Server with 5 creative tools & 2 resources."""
-    ws = Path(workspace_dir)
+    ws = Path(workspace_dir).expanduser().resolve()
     ws.mkdir(parents=True, exist_ok=True)
     rag = album_rag or build_default_cloud_album()
     server = MCPServer(name="cutflow-creative-mcp", version="0.1.0")

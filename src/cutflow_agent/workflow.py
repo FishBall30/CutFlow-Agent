@@ -55,7 +55,8 @@ class CutFlowOrchestrator:
         max_replans: int = 2,
         render_video: bool = True,
     ) -> None:
-        self.workspace_dir = Path(workspace_dir)
+        # Checkpoints must remain usable when a later CLI process has another cwd.
+        self.workspace_dir = Path(workspace_dir).expanduser().resolve()
         self.workspace_dir.mkdir(parents=True, exist_ok=True)
         self.planner = planner or DeterministicCreativePlanner()
         self.mcp_server = mcp_server or build_creative_mcp_server(self.workspace_dir)

@@ -1,6 +1,8 @@
 # CutFlow-Agent
 
-**复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [最终45项验证](docs/experiments/final_verification_2026-12-11.md) · [实测与边界对照](docs/eval_comparison.md)。本轮已完成局部改稿、跨进程HITL及本地网关联调；外部LLM未测。
+**复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [Day2逐步命令与原理](docs/day2_walkthrough.md) · [此前45项验证](docs/experiments/final_verification_2026-12-11.md) · [实测与边界对照](docs/eval_comparison.md)。已完成局部改稿、跨进程HITL及本地网关联调；外部LLM未测。
+
+Day2补充验收：公开CLI新增`refine --workspace ... --thread-id ... --instruction ... --expected-version N`；局部组合指令有明确作用范围，支持不同工作目录下的独立进程继续编辑。`scripts/run_day2_acceptance.py`在干净提交上执行全量测试及六次CLI场景，保存版本、素材SHA-256与预期失败日志。详见上述逐步教程。
 
 > 面向短视频与多模态内容创作场景（如剪映 / CapCut / 即梦 / 醒图）的**多智能体创作编排、原生 MCP 媒体工具引擎与 τ-bench 风格评测系统**。
 
@@ -55,7 +57,7 @@ CutFlow-Agent/
 │   ├── llm_client.py      # OpenAI 兼容 API（Doubao Ark / DeepSeek / OpenAI）与确定性 CI 规划器
 │   ├── workflow.py        # Multi-Agent 创作编排主流程
 │   ├── evaluator.py       # 16 场景 × k-trials 消融评测套件（pass@1 / pass^3 / Replan 恢复率）
-│   └── cli.py             # CLI：run / eval / mcp-server
+│   └── cli.py             # CLI：run / refine / eval / mcp-server
 ├── tests/                 # 单元、MCP 协议、状态恢复、端到端多模态渲染与消融回归测试
 ├── scripts/               # 可复现实验脚本（绑定 Git SHA 与原始 stdout 留档）
 ├── docs/                  # 架构设计、实验报告与每日开发日志

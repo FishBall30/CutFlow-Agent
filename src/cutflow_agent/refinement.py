@@ -21,25 +21,38 @@ if TYPE_CHECKING:
 
 
 def parse_edits(instruction: str) -> list[tuple[str, object]]:
-    if not instruction.strip() or len(instruction) > 2000:
+    if not isinstance(instruction, str) or not instruction.strip() or len(instruction) > 2000:
         raise ValueError("Instruction must contain 1..2000 characters.")
     # A quoted caption can contain commas; consume it as a complete instruction.
-    caption = re.fullmatch(r"把第\s*(\d+)\s*个镜头(?:文案|旁白)改为[「“\"](.+)[」”\"]", instruction.strip())
+    caption = re.fullmatch(
+        r'把第\s*(\d+)\s*个镜头(?:文案|旁白)改为(?:「([^「」]+)」|“([^“”]+)”|"([^"]+)")',
+        instruction.strip(),
+    )
     if caption:
-        return [("caption", (int(caption[1]) - 1, caption[2]))]
+        text = next(value for value in caption.groups()[1:] if value is not None)
+        return [("caption", (int(caption[1]) - 1, text))]
     edits = []
+    last_shot_index: int | None = None
     for part in re.split(r"[，,；;]", instruction):
         part = part.strip().rstrip("。")
         duration = re.fullmatch(r"(?:把)?第\s*(\d+)\s*个镜头(?:改短到|改成|改为|改到)\s*(\d+(?:\.\d+)?)\s*秒", part)
         aspect = re.fullmatch(r"(?:改用|改为|改成)\s*(16:9|9:16|1:1)\s*(?:横屏|竖屏|方屏)?", part)
+        shot_tone = re.fullmatch(r"(?:把)?第\s*(\d+)\s*个镜头(?:语气更活泼|语气改为活泼|语气改成活泼)", part)
         if duration:
-            edits.append(("duration", (int(duration[1]) - 1, round(float(duration[2]) * 1000))))
+            last_shot_index = int(duration[1]) - 1
+            edits.append(("duration", (last_shot_index, round(float(duration[2]) * 1000))))
         elif aspect:
             edits.append(("aspect", aspect[1]))
         elif part in {"去掉所有感叹号", "不要感叹号", "去掉感叹号"}:
             edits.append(("no_exclamation", True))
         elif part in {"语气更活泼", "语气改为活泼", "语气改成活泼"}:
-            edits.append(("energetic", True))
+            edits.append(("energetic", last_shot_index))
+        elif part in {"全片语气更活泼", "所有镜头语气更活泼", "全片语气改为活泼"}:
+            edits.append(("energetic", None))
+            last_shot_index = None
+        elif shot_tone:
+            last_shot_index = int(shot_tone[1]) - 1
+            edits.append(("energetic", last_shot_index))
         else:
             raise ValueError("Unsupported edit. Use shot duration, quoted caption, aspect ratio, exclamation removal or energetic tone.")
     return edits
@@ -47,6 +60,8 @@ def parse_edits(instruction: str) -> list[tuple[str, object]]:
 
 def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
                  expected_version: int | None, interrupt_before: set[str] | None) -> GraphRunResult:
+    if expected_version is not None and (type(expected_version) is not int or expected_version < 1):
+        raise ValueError("expected_version must be a positive integer.")
     edits = parse_edits(instruction)
     record = orch.checkpointer.load_latest(thread_id)
     if record is None:
@@ -62,6 +77,7 @@ def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
     shots = sorted([StoryboardShot(**s) for s in state["shots"]], key=lambda s: s.order)
     old_shots = copy.deepcopy(shots)
     duration_changes: dict[int, int] = {}
+    tone_scopes: list[dict[str, object]] = []
     for kind, value in edits:
         if kind in {"duration", "caption"}:
             index, data = value
@@ -85,8 +101,16 @@ def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
             for shot in shots:
                 shot.narration = shot.narration.replace("!", "").replace("！", "")
         elif kind == "energetic":
-            brief.tone = "energetic"
-            for shot in shots:
+            if value is None:
+                brief.tone = "energetic"
+                targets = shots
+                tone_scopes.append({"scope": "all_shots", "tone": "energetic"})
+            else:
+                if not 0 <= value < len(shots):
+                    raise ValueError("Shot index outside current storyboard.")
+                targets = [shots[value]]
+                tone_scopes.append({"scope": "shot", "shot_id": shots[value].shot_id, "tone": "energetic"})
+            for shot in targets:
                 shot.mood = "energetic"
                 if not any(p in brief.forbidden_patterns for p in ("!", "！")):
                     shot.narration = shot.narration.rstrip("。！!") + "！"
@@ -142,7 +166,7 @@ def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
         "regenerated_frames": regenerated_frames, "regenerated_audio": regenerated_audio,
         "reused_frames": len(shots) - len(regenerated_frames),
         "reused_audio": len(shots) - len(regenerated_audio) if brief.require_voiceover else 0,
-        "trimmed_narrations": trimmed, "export_recomposed": True}
+        "trimmed_narrations": trimmed, "tone_scopes": tone_scopes, "export_recomposed": True}
     state.update({"brief": brief.to_dict(), "shots": [s.to_dict() for s in shots], "draft": draft.to_dict(),
         "tool_calls": calls, "timeline_validation": {"valid": validation.valid, "errors": validation.errors,
             "warnings": validation.warnings}, "last_refinement": refinement})
