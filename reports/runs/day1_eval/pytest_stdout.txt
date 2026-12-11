@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\learning\deeplearning_learn\.venv-torch312\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\learning\interview_prep\projects\CutFlow-Agent
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.13.0
+collecting ... collected 12 items
+
+tests/test_mcp_protocol.py::test_mcp_lifecycle_tools_and_resources PASSED [  8%]
+tests/test_mcp_protocol.py::test_mcp_schema_auto_repair_and_strict_rejection PASSED [ 16%]
+tests/test_mcp_protocol.py::test_mcp_transient_fault_injection_and_retry_recovery PASSED [ 25%]
+tests/test_memory_and_rag.py::test_working_memory_token_budget_compression PASSED [ 33%]
+tests/test_memory_and_rag.py::test_long_term_memory_override_decay_and_episode_recall PASSED [ 41%]
+tests/test_memory_and_rag.py::test_cloud_album_hybrid_rag_relevance PASSED [ 50%]
+tests/test_state_graph.py::test_cyclic_replan_and_loop_guard PASSED      [ 58%]
+tests/test_state_graph.py::test_hitl_interrupt_and_durable_resume PASSED [ 66%]
+tests/test_timeline.py::test_compile_and_validate_clean_timeline PASSED  [ 75%]
+tests/test_timeline.py::test_overlap_detection_and_ripple_repair PASSED  [ 83%]
+tests/test_workflow_e2e.py::test_end_to_end_multimodal_render_and_replan PASSED [ 91%]
+tests/test_workflow_e2e.py::test_ablation_benchmark_shows_monotonic_improvement PASSED [100%]
+
+======================== 12 passed in 83.75s (0:01:23) ========================
