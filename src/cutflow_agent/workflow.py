@@ -28,6 +28,7 @@ Graph topology:
 from __future__ import annotations
 
 from dataclasses import asdict
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -101,6 +102,7 @@ class CutFlowOrchestrator:
         seed: int | None = None,
     ) -> GraphRunResult:
         initial_state: dict[str, Any] = {
+            "asset_namespace": uuid.uuid4().hex[:12],
             "user_id": user_id,
             "raw_prompt": prompt,
             "seed": seed,
@@ -122,12 +124,19 @@ class CutFlowOrchestrator:
         state_patch: dict[str, Any] | None = None,
         interrupt_before: set[str] | None = None,
     ) -> GraphRunResult:
+        record = self.checkpointer.load_latest(thread_id)
         return self.graph.resume(
             thread_id,
             state_patch=state_patch,
-            max_steps=30,
+            max_steps=(record.step if record else 0) + 30,
             interrupt_before=interrupt_before,
         )
+
+    def refine(self, thread_id: str, instruction: str, *, expected_version: int | None = None,
+               interrupt_before: set[str] | None = None) -> GraphRunResult:
+        """Apply a validated local edit to a completed or pre-export paused draft."""
+        from .refinement import refine_draft
+        return refine_draft(self, thread_id, instruction, expected_version, interrupt_before)
 
     def _node_intent_clarifier(self, state: dict[str, Any]) -> dict[str, Any]:
         user_id = state["user_id"]
@@ -160,7 +169,7 @@ class CutFlowOrchestrator:
             attempt=attempt,
             seed=state.get("seed"),
         )
-        return {"shots": [s.to_dict() for s in shots]}
+        return {"shots": [s.to_dict() for s in shots], "planner_calls": list(getattr(self.planner, "calls", []))}
 
     def _node_asset_scout(self, state: dict[str, Any]) -> dict[str, Any]:
         brief = CreativeBrief(**state["brief"])
@@ -214,7 +223,7 @@ class CutFlowOrchestrator:
             frame_resp = self.mcp_client.call_tool(
                 "generate_storyboard_frame",
                 {
-                    "shot_id": f"{shot.shot_id}_r{replan_count}",
+                    "shot_id": f"{state['asset_namespace']}_{shot.shot_id}_r{replan_count}",
                     "visual_prompt": shot.visual_prompt,
                     "narration": shot.narration,
                     "aspect_ratio": brief.aspect_ratio,
@@ -229,7 +238,7 @@ class CutFlowOrchestrator:
                 vo_resp = self.mcp_client.call_tool(
                     "synthesize_voiceover",
                     {
-                        "shot_id": f"{shot.shot_id}_r{replan_count}",
+                        "shot_id": f"{state['asset_namespace']}_{shot.shot_id}_r{replan_count}",
                         "text": shot.narration,
                         "pacing": brief.pacing,
                     },

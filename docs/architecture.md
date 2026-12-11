@@ -1,5 +1,7 @@
 # CutFlow-Agent 架构设计说明
 
+> 2026-12-11 核验补充：默认媒体是分镜卡/节奏测试音/无声预览，Planner是规则后端；旧说明中的 TTS 和“永不崩溃”不表示真实模型效果或绝对保证。最新边界、局部改稿设计与副作用恢复限制见 [eval_comparison.md](eval_comparison.md)。MCP实现为核心子集，未做全协议认证。
+
 ## 1. 为什么采用 Cyclic StateGraph 而非线性 Chain？
 
 线性 Chain（Prompt -> Tool -> Output）在多模态创作场景下有三个致命缺陷：

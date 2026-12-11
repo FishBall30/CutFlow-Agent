@@ -11,6 +11,7 @@ Implements the core MCP 2024-11-05 JSON-RPC 2.0 contract:
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -149,6 +150,8 @@ class MCPServer:
         self._resources: dict[str, MCPResource] = {}
         self._fault_budget: dict[str, int] = {}
         self.metrics: list[ToolCallMetric] = []
+        self._initialize_requested = False
+        self.initialized = False
 
     def register_tool(self, tool: MCPTool) -> None:
         self._tools[tool.name] = tool
@@ -160,16 +163,26 @@ class MCPServer:
         """Causes the next `fail_count` invocations of `tool_name` to raise a transient error."""
         self._fault_budget[tool_name] = max(0, fail_count)
 
-    def handle_request(self, request: dict[str, Any]) -> dict[str, Any]:
+    def handle_request(self, request: dict[str, Any]) -> dict[str, Any] | None:
+        if not isinstance(request, dict):
+            return self._error(None, -32600, "Invalid JSON-RPC object")
         req_id = request.get("id")
         method = request.get("method")
         params = request.get("params") or {}
 
         if request.get("jsonrpc") != "2.0" or not isinstance(method, str):
             return self._error(req_id, -32600, "Invalid JSON-RPC 2.0 Request")
+        if "id" not in request:
+            if method == "notifications/initialized" and self._initialize_requested:
+                self.initialized = True
+            return None  # JSON-RPC notifications never receive responses.
+        if not isinstance(params, dict):
+            return self._error(req_id, -32602, "params must be an object")
 
         try:
             if method == "initialize":
+                self._initialize_requested = True
+                self.initialized = False
                 return self._ok(
                     req_id,
                     {
@@ -183,6 +196,8 @@ class MCPServer:
                 )
             if method == "ping":
                 return self._ok(req_id, {})
+            if not self.initialized:
+                return self._error(req_id, -32002, "Initialization not completed")
             if method == "tools/list":
                 return self._ok(
                     req_id,
@@ -300,8 +315,9 @@ class MCPServer:
                 resp = self._error(None, -32700, f"Parse error: {exc}")
             else:
                 resp = self.handle_request(req)
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            if resp is not None:
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
 
     @staticmethod
     def _ok(req_id: Any, result: dict[str, Any]) -> dict[str, Any]:
@@ -331,10 +347,13 @@ class MCPClient:
                 "jsonrpc": "2.0",
                 "id": self._next_id(),
                 "method": "initialize",
-                "params": {"clientInfo": {"name": "cutflow-agent-client", "version": "0.1.0"}},
+                "params": {"protocolVersion": MCP_PROTOCOL_VERSION, "capabilities": {},
+                           "clientInfo": {"name": "cutflow-agent-client", "version": "0.1.0"}},
             }
         )
         self.initialized = "result" in resp
+        if self.initialized:
+            self._server.handle_request({"jsonrpc": "2.0", "method": "notifications/initialized"})
         return resp["result"]
 
     def list_tools(self) -> list[dict[str, Any]]:
@@ -396,6 +415,11 @@ def build_creative_mcp_server(
     rag = album_rag or build_default_cloud_album()
     server = MCPServer(name="cutflow-creative-mcp", version="0.1.0")
 
+    def safe_id(value: str) -> str:
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", value):
+            raise ValueError("Invalid artifact identifier")
+        return value
+
     def _search_cloud_album(args: dict[str, Any]) -> dict[str, Any]:
         ar: AspectRatio | None = args.get("aspect_ratio") or None
         hits = rag.search(args["query"], top_k=args["top_k"], aspect_ratio=ar)
@@ -413,7 +437,7 @@ def build_creative_mcp_server(
         }
 
     def _generate_frame(args: dict[str, Any]) -> dict[str, Any]:
-        out_path = ws / "frames" / f"{args['shot_id']}.png"
+        out_path = ws / "frames" / f"{safe_id(args['shot_id'])}.png"
         return generate_storyboard_frame(
             shot_id=args["shot_id"],
             visual_prompt=args["visual_prompt"],
@@ -424,7 +448,7 @@ def build_creative_mcp_server(
         )
 
     def _synthesize_vo(args: dict[str, Any]) -> dict[str, Any]:
-        out_path = ws / "audio" / f"{args['shot_id']}.wav"
+        out_path = ws / "audio" / f"{safe_id(args['shot_id'])}.wav"
         return synthesize_voiceover_wav(
             text=args["text"],
             output_path=out_path,
@@ -480,7 +504,7 @@ def build_creative_mcp_server(
         validation = TimelineCompiler.validate(draft)
         if not validation.valid:
             draft = TimelineCompiler.repair_overlaps_and_gaps(draft)
-        out_dir = ws / "renders" / draft.draft_id
+        out_dir = ws / "renders" / safe_id(draft.draft_id) / f"v{draft.version}"
         return compose_timeline_artifacts(draft, out_dir, render_video=bool(args.get("render_video", True)))
 
     server.register_tool(

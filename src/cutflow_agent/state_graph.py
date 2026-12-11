@@ -103,6 +103,18 @@ class SQLiteCheckpointer:
             created_at=row[5],
         )
 
+    def save_revision(self, record: CheckpointRecord, expected: CheckpointRecord) -> None:
+        """Compare-and-swap a revision so concurrent editors cannot silently overwrite."""
+        self._conn.execute("BEGIN IMMEDIATE")
+        try:
+            current = self.load_latest(record.thread_id)
+            if current is None or (current.step, current.created_at) != (expected.step, expected.created_at):
+                raise ValueError("Draft changed during refinement; reload and retry.")
+            self.save(record)
+        except BaseException:
+            self._conn.rollback()
+            raise
+
     def list_history(self, thread_id: str) -> list[CheckpointRecord]:
         cur = self._conn.execute(
             """
@@ -208,6 +220,8 @@ class StateGraph:
         if not self._entry_point:
             raise RuntimeError("StateGraph has no entry point configured.")
         tid = thread_id or f"thread_{uuid.uuid4().hex[:10]}"
+        if self._checkpointer and self._checkpointer.load_latest(tid) is not None:
+            raise ValueError("Thread already exists; use resume or refine instead of overwriting history.")
         state = copy.deepcopy(initial_state)
         state.setdefault("trace", [])
         return self._run_loop(

@@ -141,7 +141,7 @@ def generate_storyboard_frame(
 
         img.save(out, format="PNG")
     else:  # pragma: no cover
-        out.write_bytes(b"\x89PNG\r\n\x1a\n" + hashlib.sha256(shot_id.encode()).digest())
+        raise RuntimeError("Pillow is required for valid PNG rendering; install cutflow-agent[media].")
 
     return {
         "frame_path": str(out),
@@ -198,6 +198,8 @@ def compose_timeline_artifacts(
 
     video_path = out_dir / "preview.avi"
     video_frames_written = 0
+    if render_video and (cv2 is None or np is None):
+        raise RuntimeError("OpenCV and numpy are required for video rendering; install cutflow-agent[media].")
     if render_video and cv2 is not None and np is not None:
         video_track = draft.get_track("video")
         if video_track and video_track.clips:
@@ -205,6 +207,8 @@ def compose_timeline_artifacts(
             target_h = max(160, draft.canvas_height // 2)
             fourcc = cv2.VideoWriter_fourcc(*"MJPG")
             writer = cv2.VideoWriter(str(video_path), fourcc, float(preview_fps), (target_w, target_h))
+            if not writer.isOpened():
+                raise RuntimeError("Video encoder could not open output.")
             loaded_frames: list[tuple[Any, int]] = []
             for clip in video_track.clips:
                 src = Path(clip.source_uri)

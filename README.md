@@ -6,12 +6,16 @@
 [![Protocol: MCP JSON-RPC 2.0](https://img.shields.io/badge/MCP-JSON--RPC%202.0-green.svg)](https://modelcontextprotocol.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> **展示边界（2026-12-11 审计）**：这是本地创作编排与媒体工程学习项目。默认 Planner 是规则实现；检索向量是 N-gram TF-IDF，并非训练过的 dense embedding；图片是 Pillow 分镜卡；WAV 是按文字长度生成的节奏测试音，不是可懂人声；AVI 是无音轨预览，WAV/SRT 单独输出。草稿是自定义 DSL，不承诺可直接导入剪映。真实外部 LLM 尚未实测，HTTP fixture 联调也不会计为真实 LLM 效果评测。
+
+**已增加**：`refine(thread_id, instruction)` 局部改稿、版本化不可覆盖素材、HITL 跨进程恢复演示、严格 HTTP Planner 和输入边界测试。规划中的 Day 2/3 功能提前在 **12 月 11 日**实现；提交和日志使用实际日期，不预造未来活动。对比与限制见 [docs/eval_comparison.md](docs/eval_comparison.md)。
+
 ## 1. 解决什么问题
 
 真实创作场景中，用户给出的往往是一句模糊需求（例如 *"帮我把海边旅行素材剪成 12 秒治愈 Vlog，不要感叹号"*），但落地为可播放的多轨作品需要跨越五个核心工程挑战：
 1. **长程规划与闭环自纠（Cyclic Planning）**：一次性开环生成的分镜极易出现时长超标、违禁文案泄露、音画不同步，必须引入 `QualityCritic -> ScriptPlanner` 有界重规划环路。
 2. **断点续跑与人工介入（Durable Checkpointing & HITL）**：创作流程耗时长且常需用户确认分镜草稿，必须支持 SQLite WAL 状态快照与 `interrupt_before` 恢复。
-3. **标准化工具协议（Native MCP Server / Client）**：将云相册检索、分镜生图、AI 配音、文案改写、时间线合成解耦为符合 **MCP 2024-11-05 (JSON-RPC 2.0)** 协议的工具与资源，并内置参数 Schema 校验/自动修复与瞬态故障重试。
+3. **标准化工具协议（Native MCP Server / Client）**：实现 **MCP 2024-11-05 (JSON-RPC 2.0) 核心子集**的工具与资源、初始化通知、参数校验/修复与有限重试。未实现完整 JSON Schema、Streamable HTTP、认证或全部协议能力，内部 `structuredContent` 是扩展，不能称为完整合规认证。
 4. **双层记忆与多模态混合检索（Dual-Tier Memory + Hybrid RAG）**：短期上下文按 Token 预算滚动摘要压缩，长期记忆持久化用户画幅/节奏/禁忌偏好（带时间衰减与显式覆盖），云相册检索融合 BM25 + 向量余弦 + RRF。
 5. **可量化评测体系（τ-bench 风格 `pass^k`）**：不只看单次 `pass@1`，通过 16 场景 × 3 轮消融实验衡量多轮一致性 `pass^3`、时间线 Schema 合规率、Replan 恢复率与故障注入鲁棒性。
 
@@ -42,7 +46,8 @@ CutFlow-Agent/
 │   ├── timeline.py        # 多轨时间线编译、区间重叠/音画溢出校验、磁吸修复与 SRT 导出
 │   ├── state_graph.py     # 类 LangGraph 循环状态图运行时、防死循环守卫、SQLite Checkpointer、HITL
 │   ├── rag.py             # 云相册多语言混合检索（BM25 + N-gram TF-IDF 余弦 + RRF）
-│   ├── media_engine.py    # 真实多模态合成（Pillow 分镜图 + Wave 音节节奏配音 + OpenCV 转场视频）
+│   ├── media_engine.py    # 本地测试媒体（Pillow 分镜卡 + Wave 节奏音 + OpenCV 无声预览）
+│   ├── refinement.py      # 白名单局部编辑、媒体依赖失效、版本化草稿
 │   ├── mcp_protocol.py    # 原生 MCP JSON-RPC 2.0 Server/Client（stdio/进程内）、Schema 修复、故障注入
 │   ├── memory.py          # WorkingMemory（Token 预算压缩）+ LongTermMemory（SQLite 偏好衰减/覆盖）
 │   ├── llm_client.py      # OpenAI 兼容 API（Doubao Ark / DeepSeek / OpenAI）与确定性 CI 规划器
@@ -58,6 +63,8 @@ CutFlow-Agent/
 ## 4. 快速开始
 
 ```bash
+# 0) Python 3.11+；本机验证使用 3.12.10
+python -m pip install -e ".[media,dev]"
 # 1) 运行完整单元与端到端测试（零 API Key 可直接复现）
 PYTHONPATH=src pytest -v
 
@@ -67,7 +74,7 @@ PYTHONPATH=src python -m cutflow_agent.cli run --prompt "帮我把海边日落�
 # 3) 接入真实大模型（豆包 Ark / DeepSeek / OpenAI 兼容协议）
 # export OPENAI_API_KEY="your-key"
 # export OPENAI_BASE_URL="https://ark.cn-beijing.volces.com/api/v3"
-# export OPENAI_MODEL="doubao-seed-1-6"
+# export OPENAI_MODEL="your-provider-model-id"
 PYTHONPATH=src python -m cutflow_agent.cli run --use-live-llm --prompt "15秒咖啡探店胶片风Vlog"
 
 # 4) 启动原生 MCP JSON-RPC 2.0 stdio Server
@@ -75,7 +82,31 @@ PYTHONPATH=src python -m cutflow_agent.cli mcp-server
 
 # 5) 复现 16 场景 × 3 Trials 消融评测（pass@1 & pass^3）
 PYTHONPATH=src python -m cutflow_agent.cli eval --k-trials 3
+
+# 6) 暂停审片 -> 修改一句旁白 -> 恢复导出
+python scripts/demo_hitl_cli.py --instruction "把第1个镜头文案改为「海风轻轻吹过」"
+
+# 7) 清洁代码提交上记录完整测试、改稿、跨进程恢复及离线 pass^3
+python scripts/run_refinement_eval.py
 ```
+
+Windows PowerShell 可用 `python -m pip install -e ".[media,dev]"` 后省去 `PYTHONPATH=src` 前缀。本机包版本快照见 `requirements-repro.txt`；该文件记录已验证环境，不表示跨系统逐位复现。
+
+`--use-live-llm` 现在默认严格失败：缺 Key、HTTP/JSON/分镜字段错误均报错，不再静默回落到规则 Planner。Python API 可显式指定 `allow_fallback=True`，此时 `planner.calls` 会记录 `source=fallback`；`source=http` 仅证明走过 HTTP，不证明上游是商业模型。意图解析仍使用规则 `parse_brief`，在线模型只参与分镜规划。
+
+```python
+from cutflow_agent.workflow import CutFlowOrchestrator
+agent = CutFlowOrchestrator("artifacts/my_demo")
+first = agent.run("12秒海边旅行，不要感叹号")
+second = agent.refine(first.thread_id, "把第2个镜头改短到2秒", expected_version=1)
+print(second.state["last_refinement"])
+agent.long_term_memory.close()
+agent.checkpointer.close()
+```
+
+支持的完整指令：单镜头时长、带引号的单镜头文案、`改用16:9横屏`、`去掉所有感叹号`、`语气更活泼`；未知或混杂指令拒绝。时长修改波纹移动后续片段，必要时缩短目标镜头文案并记录 `trimmed_narrations`。字幕、测试音与画面统一重新编译；最终 AVI/WAV 仍整片重合成，只复用未变化的上游素材，不能据此宣称固定节省 70% 成本。
+
+跨进程人工审片：先运行 `python scripts/demo_hitl_cli.py --pause-only`，保存输出的 `thread_id`；再运行 `python scripts/demo_hitl_cli.py --thread-id <ID> --instruction "把第1个镜头文案改为「海风轻轻吹过」"`。SQLite 只恢复状态，不提供外部副作用 exactly-once；同一 thread 的执行仍应串行化，CAS 防止并发编辑静默覆盖但不替代分布式租约。
 
 ## 5. 实验记录与迭代路线
 

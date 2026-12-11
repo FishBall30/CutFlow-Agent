@@ -249,12 +249,20 @@ class DeterministicCreativePlanner(CreativePlannerBackend):
 class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
     """Live OpenAI-compatible planner that calls Chat Completions with JSON fallback."""
 
-    def __init__(self, config: LLMConfig | None = None) -> None:
+    def __init__(self, config: LLMConfig | None = None, *, allow_fallback: bool = False) -> None:
         super().__init__(flaky_first_pass_rate=0.0)
         self.config = config or LLMConfig.from_env()
+        self.allow_fallback = allow_fallback
+        self.calls: list[dict[str, Any]] = []
+
+    def _failure(self, category: str) -> None:
+        self.calls.append({"source": "fallback" if self.allow_fallback else "error", "category": category})
+        if not self.allow_fallback:
+            raise RuntimeError(f"Live planner failed ({category}); no deterministic fallback was used.") from None
 
     def _chat_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any] | None:
         if not self.config.api_key:
+            self._failure("missing_api_key")
             return None
         url = f"{self.config.base_url}/chat/completions"
         body = {
@@ -277,10 +285,17 @@ class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
         )
         try:
             with urllib.request.urlopen(req, timeout=self.config.timeout_s) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                raw = resp.read(1024 * 1024 + 1)
+                if len(raw) > 1024 * 1024:
+                    raise ValueError("response_too_large")
+                data = json.loads(raw.decode("utf-8"))
                 content = data["choices"][0]["message"]["content"]
-                return json.loads(content)
-        except (urllib.error.URLError, KeyError, json.JSONDecodeError, TimeoutError):
+                parsed = json.loads(content)
+                if not isinstance(parsed, dict):
+                    raise ValueError("invalid_object")
+                return parsed
+        except (urllib.error.URLError, KeyError, ValueError, TypeError, IndexError, TimeoutError):
+            self._failure("upstream_or_json_error")
             return None
 
     def plan_storyboard(
@@ -301,20 +316,33 @@ class OpenAICompatibleLLMClient(DeterministicCreativePlanner):
             ensure_ascii=False,
         )
         parsed = self._chat_json(sys_p, usr_p)
-        if parsed and isinstance(parsed.get("shots"), list) and parsed["shots"]:
+        if parsed is not None:
             shots: list[StoryboardShot] = []
-            for idx, item in enumerate(parsed["shots"], start=1):
-                shots.append(
-                    StoryboardShot(
-                        shot_id=str(item.get("shot_id", f"shot_{idx:02d}")),
-                        order=int(item.get("order", idx)),
-                        visual_prompt=str(item.get("visual_prompt", brief.raw_prompt)),
-                        narration=str(item.get("narration", brief.theme)),
-                        duration_ms=max(1200, int(item.get("duration_ms", 3000))),
-                        mood=str(item.get("mood", brief.tone)),
-                        transition=str(item.get("transition", "crossfade")),
-                    )
-                )
-            return shots
-        # Graceful deterministic fallback when API key is absent or upstream times out
+            try:
+                items = parsed["shots"]
+                if not isinstance(items, list) or not 1 <= len(items) <= 20:
+                    raise ValueError("invalid_shot_count")
+                ids, orders = set(), set()
+                for item in items:
+                    if not isinstance(item, dict):
+                        raise ValueError("invalid_shot")
+                    sid, order, duration = item["shot_id"], item["order"], item["duration_ms"]
+                    if not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", sid) or sid in ids:
+                        raise ValueError("invalid_shot_id")
+                    if type(order) is not int or order < 1 or order in orders:
+                        raise ValueError("invalid_order")
+                    if type(duration) is not int or not 500 <= duration <= 60000:
+                        raise ValueError("invalid_duration")
+                    if any(not isinstance(item[k], str) or len(item[k]) > 2000 for k in ("visual_prompt", "narration")):
+                        raise ValueError("invalid_text")
+                    ids.add(sid)
+                    orders.add(order)
+                    shots.append(StoryboardShot(shot_id=sid, order=order, visual_prompt=item["visual_prompt"],
+                        narration=item["narration"], duration_ms=duration, mood=str(item.get("mood", brief.tone)),
+                        transition=str(item.get("transition", "crossfade"))))
+                self.calls.append({"source": "http", "model": self.config.model, "shots": len(shots)})
+                return shots
+            except (KeyError, TypeError, ValueError):
+                self._failure("invalid_storyboard_schema")
+        # Fallback is explicit and recorded; HTTP fixture is not proof of external LLM inference.
         return super().plan_storyboard(brief, critic_feedback=critic_feedback, attempt=attempt, seed=seed)

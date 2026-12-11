@@ -17,6 +17,7 @@ def test_mcp_lifecycle_tools_and_resources(tmp_path: Path):
     init_info = client.initialize()
     assert init_info["protocolVersion"] == "2024-11-05"
     assert client.initialized is True
+    assert server.initialized is True
 
     tools = client.list_tools()
     tool_names = {t["name"] for t in tools}
@@ -53,3 +54,24 @@ def test_mcp_transient_fault_injection_and_retry_recovery(tmp_path: Path):
     assert res["attempts"] == 3
     assert Path(res["result"]["audio_path"]).exists()
     assert res["result"]["duration_ms"] >= 1200
+
+
+def test_notifications_and_artifact_path_boundary(tmp_path):
+    server = build_creative_mcp_server(tmp_path)
+    response = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    assert response["error"]["code"] == -32002
+    assert server.handle_request({"jsonrpc": "2.0", "method": "notifications/unknown"}) is None
+    client = MCPClient(server, max_retries=0)
+    client.initialize()
+    with pytest.raises(RuntimeError, match="Invalid artifact identifier"):
+        client.call_tool("generate_storyboard_frame", {"shot_id": "../escape", "visual_prompt": "sea"})
+    assert not (tmp_path.parent / "escape.png").exists()
+
+
+def test_no_fake_png_when_pillow_unavailable(tmp_path, monkeypatch):
+    from cutflow_agent import media_engine
+    monkeypatch.setattr(media_engine, "Image", None)
+    output = tmp_path / "frame.png"
+    with pytest.raises(RuntimeError, match="Pillow"):
+        media_engine.generate_storyboard_frame("s", "sea", "caption", output)
+    assert not output.exists()
