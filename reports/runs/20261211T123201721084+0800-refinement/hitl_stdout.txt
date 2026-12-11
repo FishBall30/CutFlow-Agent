@@ -1,0 +1,29 @@
+{"thread_id": "thread_6926af830f", "status": "paused", "version": 1, "shots": [{"order": 1, "duration_ms": 3000, "narration": "旅行风景Vlog开。"}, {"order": 2, "duration_ms": 3000, "narration": "旅行风景Vlog主。"}, {"order": 3, "duration_ms": 3000, "narration": "旅行风景Vlog情。"}, {"order": 4, "duration_ms": 3000, "narration": "旅行风景Vlog高。"}]}
+{
+  "thread_id": "thread_6926af830f",
+  "status": "completed",
+  "version": 2,
+  "refinement": {
+    "instruction": "把第1个镜头文案改为「海风轻轻吹过」",
+    "from_version": 1,
+    "to_version": 2,
+    "regenerated_frames": [
+      "shot_01"
+    ],
+    "regenerated_audio": [
+      "shot_01"
+    ],
+    "reused_frames": 3,
+    "reused_audio": 3,
+    "trimmed_narrations": [],
+    "export_recomposed": true
+  },
+  "render_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T123201721084+0800-refinement\\renders\\draft_78551648ce\\v2\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T123201721084+0800-refinement\\renders\\draft_78551648ce\\v2\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T123201721084+0800-refinement\\renders\\draft_78551648ce\\v2\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T123201721084+0800-refinement\\renders\\draft_78551648ce\\v2\\preview.avi",
+    "video_frames_written": 96,
+    "total_duration_ms": 12000
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "avi_decode_frames": 96,
+  "avi_fps": 8.0,
+  "wav_seconds": 12.0,
+  "wav_sample_rate": 16000,
+  "png_decodes": 4,
+  "version": 2,
+  "avi_has_audio": false
+}

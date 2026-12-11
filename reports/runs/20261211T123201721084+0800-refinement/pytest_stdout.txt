@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\learning\interview_prep\projects\CutFlow-Agent\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\learning\interview_prep\projects\CutFlow-Agent
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_llm_strict.py::test_missing_key_is_explicit PASSED            [  3%]
+tests/test_llm_strict.py::test_invalid_json_or_schema_never_silently_falls_back[broken json] PASSED [  6%]
+tests/test_llm_strict.py::test_invalid_json_or_schema_never_silently_falls_back[[]] PASSED [ 10%]
+tests/test_llm_strict.py::test_invalid_json_or_schema_never_silently_falls_back[{"shots":[]}] PASSED [ 13%]
+tests/test_llm_strict.py::test_invalid_json_or_schema_never_silently_falls_back[{"shots":[{"shot_id":"../escape"}]}] PASSED [ 16%]
+tests/test_llm_strict.py::test_http_provenance_and_valid_storyboard PASSED [ 20%]
+tests/test_llm_strict.py::test_http_error_does_not_expose_body PASSED    [ 23%]
+tests/test_mcp_protocol.py::test_mcp_lifecycle_tools_and_resources PASSED [ 26%]
+tests/test_mcp_protocol.py::test_mcp_schema_auto_repair_and_strict_rejection PASSED [ 30%]
+tests/test_mcp_protocol.py::test_mcp_transient_fault_injection_and_retry_recovery PASSED [ 33%]
+tests/test_mcp_protocol.py::test_notifications_and_artifact_path_boundary PASSED [ 36%]
+tests/test_mcp_protocol.py::test_no_fake_png_when_pillow_unavailable PASSED [ 40%]
+tests/test_memory_and_rag.py::test_working_memory_token_budget_compression PASSED [ 43%]
+tests/test_memory_and_rag.py::test_long_term_memory_override_decay_and_episode_recall PASSED [ 46%]
+tests/test_memory_and_rag.py::test_cloud_album_hybrid_rag_relevance PASSED [ 50%]
+tests/test_refinement.py::test_multi_turn_incremental_refinement PASSED  [ 53%]
+tests/test_refinement.py::test_hitl_edit_survives_fresh_orchestrator PASSED [ 56%]
+tests/test_refinement.py::test_invalid_edit_does_not_mutate_checkpoint[\u628a\u7b2c999\u4e2a\u955c\u5934\u6539\u62102\u79d2] PASSED [ 60%]
+tests/test_refinement.py::test_invalid_edit_does_not_mutate_checkpoint[\u628a\u7b2c2\u4e2a\u955c\u5934\u6539\u62100\u79d2] PASSED [ 63%]
+tests/test_refinement.py::test_invalid_edit_does_not_mutate_checkpoint[\u6539\u752816:9\u6a2a\u5c4f\uff0c\u5220\u9664\u6240\u6709\u7d20\u6750] PASSED [ 66%]
+tests/test_refinement.py::test_invalid_edit_does_not_mutate_checkpoint[] PASSED [ 70%]
+tests/test_refinement.py::test_invalid_edit_does_not_mutate_checkpoint[\u628a\u7b2c1\u4e2a\u955c\u5934\u6587\u6848\u6539\u4e3a\u300c\u8fdd\u7981\uff01\u8bed\u53e5\u300d] PASSED [ 73%]
+tests/test_refinement.py::test_missing_thread_and_combined_edit PASSED   [ 76%]
+tests/test_refinement.py::test_checkpoint_revision_rejects_stale_writer PASSED [ 80%]
+tests/test_state_graph.py::test_cyclic_replan_and_loop_guard PASSED      [ 83%]
+tests/test_state_graph.py::test_hitl_interrupt_and_durable_resume PASSED [ 86%]
+tests/test_timeline.py::test_compile_and_validate_clean_timeline PASSED  [ 90%]
+tests/test_timeline.py::test_overlap_detection_and_ripple_repair PASSED  [ 93%]
+tests/test_workflow_e2e.py::test_end_to_end_multimodal_render_and_replan PASSED [ 96%]
+tests/test_workflow_e2e.py::test_ablation_benchmark_shows_monotonic_improvement PASSED [100%]
+
+============================= 30 passed in 58.61s =============================
