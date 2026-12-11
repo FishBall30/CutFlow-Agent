@@ -117,5 +117,19 @@ agent.checkpointer.close()
 ## 5. 实验记录与迭代路线
 
 - **Day 1（2026-12-11）**：完成核心 StateGraph 运行时、Timeline DSL、原生 MCP Server/Client、混合检索 RAG、双层记忆、多模态合成渲染与 16 场景离线消融评测（实测数据见 `docs/experiments/day1_ablation_eval.md` 与 `reports/runs/day1_eval/`）。
-- **Day 2（计划）**：接入真实大模型 API（Doubao Ark / DeepSeek）与 `AIGC-Gateway-Runtime` 推理网关，执行 Live LLM `pass^3` 评测与 Bad Case 归因优化。
-- **Day 3（计划）**：补充多轮交互改稿（HITL 命令行交互演示）与最终 Prompt/路由优化前后对比报告。
+- **Day 2/3工程工作包（12月11日提前完成）**：局部改稿、HITL、严格HTTP Planner、三进程网关联调和对比报告。代码与证据按实际日期分别提交。
+- **12月12/13日**：继续真实复验、缺陷闭环和代码内化，不预造未来提交。外部LLM评测按用户选择保留未执行，需另行配置并授权。
+
+### 可追溯的实测摘要
+
+每组16场景×3次，三组共144条轨迹；两个版本均使用确定性规则Planner、分镜卡和测试音。
+
+| 配置 | Day1 `4f39d47` pass^3 | 改稿版本 `ea0a155` pass^3 |
+| --- | ---: | ---: |
+| A1 单次规划 | 6.25%（1/16） | 6.25%（1/16） |
+| A2 Critic重规划 | 81.25%（13/16） | 81.25%（13/16） |
+| A3 加长期记忆 | 100%（16/16） | 100%（16/16） |
+
+这是回归稳定性与消融结果，不是外部模型效果提升。完整逐例输出见[对比与证据](docs/eval_comparison.md)。最终`95493dc`全量45项测试通过，包括后续素材损坏、中文、严格参数与凭据边界修复。
+
+局部时长实验将第二镜头改为2秒，已有测试音短于2秒，因此实际复用4张帧/4段音频、生成调用为0，整片仍重新合成；HITL文案编辑则只重建1帧/1段音频并复用另外3组。不同指令的依赖不同，不将调用数比例当作费用或端到端提速比例。严格HTTP来源的[本地联调报告](https://github.com/FishBall30/AIGC-Gateway-Runtime/blob/67d22da217a3cc93474707dab58f0a738395b4ef/docs/experiments/day2_gateway_bridge.md)另行保存。
