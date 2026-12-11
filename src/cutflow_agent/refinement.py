@@ -59,7 +59,8 @@ def parse_edits(instruction: str) -> list[tuple[str, object]]:
 
 
 def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
-                 expected_version: int | None, interrupt_before: set[str] | None) -> GraphRunResult:
+                 expected_version: int | None, interrupt_before: set[str] | None,
+                 require_review: bool = False) -> GraphRunResult:
     if expected_version is not None and (type(expected_version) is not int or expected_version < 1):
         raise ValueError("expected_version must be a positive integer.")
     edits = parse_edits(instruction)
@@ -166,15 +167,20 @@ def refine_draft(orch: CutFlowOrchestrator, thread_id: str, instruction: str,
         "regenerated_frames": regenerated_frames, "regenerated_audio": regenerated_audio,
         "reused_frames": len(shots) - len(regenerated_frames),
         "reused_audio": len(shots) - len(regenerated_audio) if brief.require_voiceover else 0,
-        "trimmed_narrations": trimmed, "tone_scopes": tone_scopes, "export_recomposed": True}
+        "trimmed_narrations": trimmed, "tone_scopes": tone_scopes, "export_recomposed": False}
     state.update({"brief": brief.to_dict(), "shots": [s.to_dict() for s in shots], "draft": draft.to_dict(),
         "tool_calls": calls, "timeline_validation": {"valid": validation.valid, "errors": validation.errors,
             "warnings": validation.warnings}, "last_refinement": refinement})
     state.pop("render_artifacts", None)
+    state.pop("delivery_status", None)
+    if require_review or "review_status" in state:
+        state["review_status"] = "pending"
     state.update(orch._node_quality_critic(state))
     if not state["critic_passed"]:
         raise ValueError("Edited draft failed quality validation: " + "; ".join(state["critic_feedback"]["issues"]))
     state.setdefault("refinement_history", []).append(refinement)
     state["trace"].append({"step": record.step + 1, "node": "refine", "next_node": "render_export", "status": "ok"})
     orch.checkpointer.save_revision(CheckpointRecord(thread_id, record.step + 1, "render_export", "paused", state, time.time()), record)
+    if state.get("review_status") == "pending":
+        return GraphRunResult(thread_id, "paused", record.step + 1, "render_export", state, state["trace"])
     return orch.resume(thread_id, interrupt_before=interrupt_before)

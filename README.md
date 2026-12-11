@@ -2,6 +2,8 @@
 
 **复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [Day2逐步命令与原理](docs/day2_walkthrough.md) · [此前45项验证](docs/experiments/final_verification_2026-12-11.md) · [实测与边界对照](docs/eval_comparison.md)。已完成局部改稿、跨进程HITL及本地网关联调；外部LLM未测。
 
+**Day3与最终验收**：[质量门禁、显式审片和评测原理](docs/day3_walkthrough.md)。质量不合格且重规划预算耗尽时返回 `quality_rejected`，保留失败草稿及原因，禁止导出。人工审片的批准/拒绝绑定当前版本，修改后再次等待批准。`scripts/run_day3_acceptance.py` 保存全套测试、八步独立进程审片、媒体解码、历史资产哈希和144条离线消融轨迹；源码SHA及摘要在运行前后比对。
+
 Day2补充验收：公开CLI新增`refine --workspace ... --thread-id ... --instruction ... --expected-version N`；局部组合指令有明确作用范围，支持不同工作目录下的独立进程继续编辑。`scripts/run_day2_acceptance.py`在干净提交上执行全量测试及六次CLI场景，保存版本、素材SHA-256与预期失败日志。详见上述逐步教程。
 
 [Day2正式报告](docs/experiments/day2_acceptance_2026-12-11.md)：**63项测试通过**，6次独立CLI验证v1→v4；指定第2镜头的组合修改重建1图/1音、复用3图/3音，32个版本资产哈希保留。运行日期为12月11日。
@@ -37,7 +39,10 @@ flowchart TD
     CE --> TC["TimelineCompiler<br/>类剪映多轨 Draft DSL + 区间冲突检测/磁吸修复"]
     TC --> QC{"QualityCritic<br/>Schema/时长/合规/多模态覆盖打分"}
     QC -- "不达标且未超重试上限 (Replan)" --> SP
-    QC -- "通过 / 达上限" --> RE["RenderExport<br/>调用 MCP: compose_timeline_video + 写回 Episodic Memory"]
+    QC -- "通过" --> REVIEW{"启用人工审片？"}
+    QC -- "不通过且预算耗尽" --> REJECT["quality_rejected<br/>保留失败草稿 / 禁止导出"]
+    REVIEW -- "自动流程 / 当前版本明确批准" --> RE["RenderExport<br/>调用 MCP: compose_timeline_video + 写回 Episodic Memory"]
+    REVIEW -- "等待 / 拒绝 / 修改后重新确认" --> HOLD["持久化审批状态与版本"]
     RE --> OUT["输出: draft_content.json / subtitles.srt / master_audio.wav / preview.avi"]
     CKPT[("SQLite WAL Checkpointer<br/>每步快照 / HITL 暂停恢复")] -.-> SP
     CKPT -.-> QC
@@ -89,8 +94,10 @@ PYTHONPATH=src python -m cutflow_agent.cli mcp-server
 # 5) 复现 16 场景 × 3 Trials 消融评测（pass@1 & pass^3）
 PYTHONPATH=src python -m cutflow_agent.cli eval --k-trials 3
 
-# 6) 暂停审片 -> 修改一句旁白 -> 恢复导出
-python scripts/demo_hitl_cli.py --instruction "把第1个镜头文案改为「海风轻轻吹过」"
+# 6) 暂停审片；后续用输出的 thread_id、version 显式批准或拒绝
+python scripts/demo_hitl_cli.py --pause-only
+python scripts/demo_hitl_cli.py --thread-id <ID> --instruction "把第1个镜头文案改为「海风轻轻吹过」" --expected-version 1 --pause-only
+python scripts/demo_hitl_cli.py --thread-id <ID> --decision approve --expected-version 2
 
 # 7) 清洁代码提交上记录完整测试、改稿、跨进程恢复及离线 pass^3
 python scripts/run_refinement_eval.py
@@ -112,7 +119,7 @@ agent.checkpointer.close()
 
 支持的完整指令：单镜头时长、带引号的单镜头文案、`改用16:9横屏`、`去掉所有感叹号`、`语气更活泼`；未知或混杂指令拒绝。时长修改波纹移动后续片段，必要时缩短目标镜头文案并记录 `trimmed_narrations`。字幕、测试音与画面统一重新编译；最终 AVI/WAV 仍整片重合成，只复用未变化的上游素材，不能据此宣称固定节省 70% 成本。
 
-跨进程人工审片：先运行 `python scripts/demo_hitl_cli.py --pause-only`，保存输出的 `thread_id`；再运行 `python scripts/demo_hitl_cli.py --thread-id <ID> --instruction "把第1个镜头文案改为「海风轻轻吹过」"`。SQLite 只恢复状态，不提供外部副作用 exactly-once；同一 thread 的执行仍应串行化，CAS 防止并发编辑静默覆盖但不替代分布式租约。
+跨进程人工审片：先运行 `python scripts/demo_hitl_cli.py --pause-only`，保存输出的 `thread_id`；修改时使用 `--instruction TEXT --expected-version N --pause-only`，检查新版本后单独传 `--decision approve` 或 `--decision reject` 与新版本号。只输入修改指令不会隐式批准；交互输入结束时草稿继续待审。不同工作目录下运行时始终传相同的绝对 `--workspace`。SQLite 只恢复状态，不提供外部副作用 exactly-once；同一 thread 的执行仍应串行化，CAS 防止并发编辑静默覆盖但不替代分布式租约。
 
 出片前重新检查每张分镜图和每段WAV；缺失、损坏、PCM格式不符均失败，修复文件后可从失败checkpoint继续。中文卡片在Windows使用系统微软雅黑/黑体，不复制字体入库；Linux可安装Noto CJK，或设置`CUTFLOW_FONT_PATH`为已授权的CJK字体文件。无CJK字体时卡片显示明确提示，原文保存在PNG的`visual_prompt`/`narration`元数据，绝不默删中文。
 
@@ -134,6 +141,6 @@ agent.checkpointer.close()
 | A2 Critic重规划 | 81.25%（13/16） | 81.25%（13/16） |
 | A3 加长期记忆 | 100%（16/16） | 100%（16/16） |
 
-这是回归稳定性与消融结果，不是外部模型效果提升。完整逐例输出见[对比与证据](docs/eval_comparison.md)。最终`95493dc`全量45项测试通过，包括后续素材损坏、中文、严格参数与凭据边界修复。
+这是历史回归稳定性与消融结果，不是外部模型效果提升。完整逐例输出见[对比与证据](docs/eval_comparison.md)。早期提交`95493dc`全量45项测试通过，包括素材损坏、中文、严格参数与凭据边界修复；Day2已扩展至63项，Day3最新结果见文首正式验收入口。
 
 局部时长实验将第二镜头改为2秒，已有测试音短于2秒，因此实际复用4张帧/4段音频、生成调用为0，整片仍重新合成；HITL文案编辑则只重建1帧/1段音频并复用另外3组。不同指令的依赖不同，不将调用数比例当作费用或端到端提速比例。严格HTTP来源的[本地联调报告](https://github.com/FishBall30/AIGC-Gateway-Runtime/blob/67d22da217a3cc93474707dab58f0a738395b4ef/docs/experiments/day2_gateway_bridge.md)另行保存。

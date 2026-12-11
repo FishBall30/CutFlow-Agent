@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
             output = {
                 "thread_id": res.thread_id,
                 "status": res.status,
+                "review_status": res.state.get("review_status"),
                 "steps_executed": res.steps_executed,
                 "draft_id": res.state.get("draft", {}).get("draft_id"),
                 "draft_version": res.state.get("draft", {}).get("version"),
@@ -71,8 +72,9 @@ def main(argv: list[str] | None = None) -> int:
                 "render_artifacts": res.state.get("render_artifacts"),
                 "planner_calls": res.state.get("planner_calls", []),
             }
-            print(json.dumps(output, ensure_ascii=False, indent=2))
-            return 0 if res.status == "completed" else 1
+            accepted = res.status == "completed" or (res.status == "paused" and res.state.get("review_status") == "pending")
+            print(json.dumps(output, ensure_ascii=False, indent=2), file=sys.stdout if accepted else sys.stderr)
+            return 0 if accepted else 1
         except Exception as exc:
             record = orch.checkpointer.load_latest(thread_id) if orch and thread_id else None
             print(json.dumps({"thread_id": thread_id, "status": "failed",

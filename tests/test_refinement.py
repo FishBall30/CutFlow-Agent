@@ -20,6 +20,8 @@ def test_multi_turn_incremental_refinement(tmp_path):
         old_hash = digest(old[0]["generated_frame_path"])
         result = orch.refine(first.thread_id, "把第 2 个镜头改短到 2 秒", expected_version=1)
         assert result.status == "completed"
+        assert result.state["last_refinement"]["export_recomposed"] is True
+        assert result.state["refinement_history"][-1]["export_recomposed"] is True
         assert result.state["draft"]["draft_id"] == first.state["draft"]["draft_id"]
         assert result.state["draft"]["version"] == 2
         clips = result.state["draft"]["tracks"][0]["clips"]

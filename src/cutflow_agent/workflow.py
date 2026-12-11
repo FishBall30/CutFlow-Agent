@@ -28,6 +28,8 @@ Graph topology:
 from __future__ import annotations
 
 from dataclasses import asdict
+import copy
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -36,7 +38,7 @@ from .llm_client import CreativePlannerBackend, DeterministicCreativePlanner
 from .mcp_protocol import MCPClient, MCPServer, build_creative_mcp_server
 from .memory import LongTermMemory, WorkingMemory
 from .models import CreativeBrief, CriticFeedback, StoryboardShot, TimelineDraft
-from .state_graph import END, GraphRunResult, SQLiteCheckpointer, StateGraph
+from .state_graph import END, CheckpointRecord, GraphRunResult, SQLiteCheckpointer, StateGraph
 from .timeline import TimelineCompiler
 
 
@@ -101,6 +103,7 @@ class CutFlowOrchestrator:
         thread_id: str | None = None,
         interrupt_before: set[str] | None = None,
         seed: int | None = None,
+        require_review: bool = False,
     ) -> GraphRunResult:
         initial_state: dict[str, Any] = {
             "asset_namespace": uuid.uuid4().hex[:12],
@@ -111,12 +114,16 @@ class CutFlowOrchestrator:
             "tool_calls": [],
             "working_memory_log": [],
         }
-        return self.graph.invoke(
+        if require_review:
+            initial_state["review_status"] = "pending"
+            interrupt_before = set(interrupt_before or ()) | {"render_export"}
+        result = self.graph.invoke(
             initial_state,
             thread_id=thread_id,
             max_steps=30,
             interrupt_before=interrupt_before,
         )
+        return self._delivery_result(result)
 
     def resume(
         self,
@@ -126,18 +133,76 @@ class CutFlowOrchestrator:
         interrupt_before: set[str] | None = None,
     ) -> GraphRunResult:
         record = self.checkpointer.load_latest(thread_id)
-        return self.graph.resume(
+        if record and "review_status" in record.state and state_patch:
+            raise ValueError("Reviewed drafts cannot accept state_patch; use refine and an explicit review decision.")
+        if record and record.state.get("review_status") == "rejected":
+            raise ValueError("Draft was rejected; edit it or explicitly approve its current version before resuming.")
+        if (record and record.state.get("review_status") == "pending"
+                and "render_export" not in (interrupt_before or set())):
+            raise ValueError("Review draft is pending approval; approve its current version before resuming.")
+        result = self.graph.resume(
             thread_id,
             state_patch=state_patch,
             max_steps=(record.step if record else 0) + 30,
             interrupt_before=interrupt_before,
         )
+        return self._delivery_result(result)
+
+    @staticmethod
+    def _delivery_result(result: GraphRunResult) -> GraphRunResult:
+        if result.status == "completed" and result.state.get("delivery_status") == "quality_rejected":
+            result.status = "quality_rejected"
+        return result
+
+    def begin_review(self, thread_id: str, *, expected_version: int) -> GraphRunResult:
+        """Opt a legacy pre-export pause into durable review without changing its content."""
+        record = self.checkpointer.load_latest(thread_id)
+        if record is None:
+            raise KeyError(f"Unknown thread: {thread_id}")
+        if record.status != "paused" or record.next_node != "render_export":
+            raise ValueError("Review requires a pause before render_export; edit completed drafts with refine(require_review=True).")
+        if type(expected_version) is not int or expected_version != record.state["draft"]["version"]:
+            raise ValueError("Stale review version; reload the storyboard before deciding.")
+        if "review_status" not in record.state:
+            state = copy.deepcopy(record.state)
+            state["review_status"] = "pending"
+            updated = CheckpointRecord(thread_id, record.step + 1, record.next_node, record.status, state, time.time())
+            self.checkpointer.save_revision(updated, record)
+            record = updated
+        return GraphRunResult(thread_id, record.status, record.step, record.next_node, record.state,
+                              record.state.get("trace", []))
+
+    def review(self, thread_id: str, decision: str, *, expected_version: int) -> GraphRunResult:
+        """Persist a version-bound human decision; approval alone resumes export."""
+        if decision not in {"approve", "reject"}:
+            raise ValueError("Review decision must be approve or reject.")
+        record = self.checkpointer.load_latest(thread_id)
+        if record is None:
+            raise KeyError(f"Unknown thread: {thread_id}")
+        if record.status != "paused" or record.next_node != "render_export":
+            raise ValueError("Review requires a draft paused before render_export.")
+        version = record.state["draft"]["version"]
+        if type(expected_version) is not int or expected_version != version:
+            raise ValueError("Stale review version; reload the storyboard before deciding.")
+        if decision == "approve" and (not record.state.get("critic_passed")
+                or not record.state.get("timeline_validation", {}).get("valid")):
+            raise ValueError("Cannot approve a draft that failed the quality critic.")
+        state = copy.deepcopy(record.state)
+        state["review_status"] = "approved" if decision == "approve" else "rejected"
+        state.setdefault("review_history", []).append({"decision": decision, "draft_version": version,
+                                                       "created_at": time.time()})
+        self.checkpointer.save_revision(CheckpointRecord(thread_id, record.step + 1,
+            "render_export", "paused", state, time.time()), record)
+        if decision == "reject":
+            return GraphRunResult(thread_id, "rejected", record.step + 1, "render_export", state,
+                                  state.get("trace", []))
+        return self.resume(thread_id)
 
     def refine(self, thread_id: str, instruction: str, *, expected_version: int | None = None,
-               interrupt_before: set[str] | None = None) -> GraphRunResult:
+               interrupt_before: set[str] | None = None, require_review: bool = False) -> GraphRunResult:
         """Apply a validated local edit to a completed or pre-export paused draft."""
         from .refinement import refine_draft
-        return refine_draft(self, thread_id, instruction, expected_version, interrupt_before)
+        return refine_draft(self, thread_id, instruction, expected_version, interrupt_before, require_review)
 
     def _node_intent_clarifier(self, state: dict[str, Any]) -> dict[str, Any]:
         user_id = state["user_id"]
@@ -357,6 +422,14 @@ class CutFlowOrchestrator:
         return "export"
 
     def _node_render_export(self, state: dict[str, Any]) -> dict[str, Any]:
+        # Graph completion is not delivery acceptance. Keep rejected candidates for analysis.
+        if not state.get("critic_passed") or not state.get("timeline_validation", {}).get("valid"):
+            return {"delivery_status": "quality_rejected", "render_artifacts": {}}
+        if "review_status" in state:
+            latest = (state.get("review_history") or [{}])[-1]
+            if (state["review_status"] != "approved" or latest.get("decision") != "approve"
+                    or latest.get("draft_version") != state["draft"]["version"]):
+                raise ValueError("Reviewed draft cannot be exported without explicit approval of its current version.")
         brief = CreativeBrief(**state["brief"])
         draft_dict = state["draft"]
         tool_calls = list(state.get("tool_calls", []))
@@ -376,4 +449,14 @@ class CutFlowOrchestrator:
                 metadata={"critic_score": state.get("critic_feedback", {}).get("overall_score")},
             )
 
-        return {"render_artifacts": render_resp["result"], "tool_calls": tool_calls}
+        result = {"render_artifacts": render_resp["result"], "tool_calls": tool_calls, "delivery_status": "delivered"}
+        if state.get("last_refinement"):
+            refinement = copy.deepcopy(state["last_refinement"])
+            history = copy.deepcopy(state.get("refinement_history", []))
+            if refinement.get("to_version") == draft_dict["version"]:
+                refinement["export_recomposed"] = True
+                for entry in history:
+                    if entry.get("to_version") == draft_dict["version"]:
+                        entry["export_recomposed"] = True
+                result.update(last_refinement=refinement, refinement_history=history)
+        return result

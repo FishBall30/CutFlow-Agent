@@ -56,11 +56,17 @@ def main() -> int:
         orch.checkpointer.close()
     # Exercise a second interpreter, not just another Python object.
     child = subprocess.run([sys.executable, str(ROOT / "scripts" / "demo_hitl_cli.py"), "--workspace", str(workspace),
-        "--thread-id", tid, "--instruction", "把第1个镜头文案改为「海风轻轻吹过」"], cwd=ROOT,
+        "--thread-id", tid, "--instruction", "把第1个镜头文案改为「海风轻轻吹过」", "--pause-only"], cwd=ROOT,
         capture_output=True, text=True, encoding="utf-8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
     (out / "hitl_stdout.txt").write_text(child.stdout + child.stderr, encoding="utf-8")
     if child.returncode:
         raise RuntimeError("Fresh-process HITL demonstration failed; inspect captured output.")
+    child = subprocess.run([sys.executable, str(ROOT / "scripts" / "demo_hitl_cli.py"), "--workspace", str(workspace),
+        "--thread-id", tid, "--decision", "approve", "--expected-version", "2"], cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+    (out / "hitl_approval_stdout.txt").write_text(child.stdout + child.stderr, encoding="utf-8")
+    if child.returncode:
+        raise RuntimeError("Fresh-process HITL approval failed; inspect captured output.")
     bench = run_ablation_benchmark(k_trials=3, render_video=False)
     (out / "ablation_report.json").write_text(json.dumps(bench, ensure_ascii=False, indent=2), encoding="utf-8")
     metadata = {"run_id": run_id, "timestamp_cst": now.isoformat(), "git_sha": sha, "git_clean_at_start": True,
