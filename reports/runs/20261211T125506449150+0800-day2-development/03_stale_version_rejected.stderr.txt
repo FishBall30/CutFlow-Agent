@@ -1,0 +1,1 @@
+{"thread_id": "thread_84073caaed", "status": "failed", "checkpoint_status": "completed", "draft_version": 2, "error": {"type": "ValueError", "message": "Stale draft version; reload before editing."}}

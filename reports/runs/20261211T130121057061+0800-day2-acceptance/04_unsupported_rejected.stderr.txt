@@ -1,0 +1,1 @@
+{"thread_id": "thread_f71b211ad2", "status": "failed", "checkpoint_status": "completed", "draft_version": 2, "error": {"type": "ValueError", "message": "Unsupported edit. Use shot duration, quoted caption, aspect ratio, exclamation removal or energetic tone."}}

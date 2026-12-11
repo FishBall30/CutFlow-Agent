@@ -4,6 +4,8 @@
 
 Day2补充验收：公开CLI新增`refine --workspace ... --thread-id ... --instruction ... --expected-version N`；局部组合指令有明确作用范围，支持不同工作目录下的独立进程继续编辑。`scripts/run_day2_acceptance.py`在干净提交上执行全量测试及六次CLI场景，保存版本、素材SHA-256与预期失败日志。详见上述逐步教程。
 
+[Day2正式报告](docs/experiments/day2_acceptance_2026-12-11.md)：**63项测试通过**，6次独立CLI验证v1→v4；指定第2镜头的组合修改重建1图/1音、复用3图/3音，32个版本资产哈希保留。运行日期为12月11日。
+
 > 面向短视频与多模态内容创作场景（如剪映 / CapCut / 即梦 / 醒图）的**多智能体创作编排、原生 MCP 媒体工具引擎与 τ-bench 风格评测系统**。
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)

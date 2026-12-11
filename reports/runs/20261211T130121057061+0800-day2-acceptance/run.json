@@ -1,0 +1,203 @@
+{
+  "started_at": "2026-12-11T13:01:21.057061+08:00",
+  "code_sha": "29dcaf1a0aa7baac330aac9f78d9b7e949f0ecfb",
+  "clean_before_run": true,
+  "status_before_run": "",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "status": "passed",
+  "external_llm_tested": false,
+  "pytest_skipped": false,
+  "media_backend": "Pillow cards, synthetic test tones, silent OpenCV AVI",
+  "cases": [
+    {
+      "name": "01_generate",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "run",
+        "--workspace",
+        "artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--prompt",
+        "12秒海边旅行"
+      ],
+      "cwd_kind": "repository",
+      "exit_code": 0,
+      "expected_success": true,
+      "elapsed_ms": 1150.665,
+      "cli_status": "completed"
+    },
+    {
+      "name": "02_local_combined",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "refine",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--thread-id",
+        "thread_f71b211ad2",
+        "--instruction",
+        "把第2个镜头改短到2秒，语气更活泼",
+        "--expected-version",
+        "1"
+      ],
+      "cwd_kind": "different_working_directory",
+      "exit_code": 0,
+      "expected_success": true,
+      "elapsed_ms": 390.381,
+      "cli_status": "completed"
+    },
+    {
+      "name": "03_stale_version_rejected",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "refine",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--thread-id",
+        "thread_f71b211ad2",
+        "--instruction",
+        "改用16:9横屏",
+        "--expected-version",
+        "1"
+      ],
+      "cwd_kind": "different_working_directory",
+      "exit_code": 1,
+      "expected_success": false,
+      "elapsed_ms": 231.99,
+      "cli_status": "failed",
+      "checkpoint_and_file_inventory_unchanged": true
+    },
+    {
+      "name": "04_unsupported_rejected",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "refine",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--thread-id",
+        "thread_f71b211ad2",
+        "--instruction",
+        "删除所有素材",
+        "--expected-version",
+        "2"
+      ],
+      "cwd_kind": "different_working_directory",
+      "exit_code": 1,
+      "expected_success": false,
+      "elapsed_ms": 158.692,
+      "cli_status": "failed",
+      "checkpoint_and_file_inventory_unchanged": true
+    },
+    {
+      "name": "05_remove_exclamation",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "refine",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--thread-id",
+        "thread_f71b211ad2",
+        "--instruction",
+        "去掉所有感叹号",
+        "--expected-version",
+        "2"
+      ],
+      "cwd_kind": "different_working_directory",
+      "exit_code": 0,
+      "expected_success": true,
+      "elapsed_ms": 317.061,
+      "cli_status": "completed"
+    },
+    {
+      "name": "06_landscape",
+      "command": [
+        "python",
+        "-m",
+        "cutflow_agent.cli",
+        "refine",
+        "--workspace",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+        "--thread-id",
+        "thread_f71b211ad2",
+        "--instruction",
+        "改用16:9横屏",
+        "--expected-version",
+        "3"
+      ],
+      "cwd_kind": "different_working_directory",
+      "exit_code": 0,
+      "expected_success": true,
+      "elapsed_ms": 490.393,
+      "cli_status": "completed"
+    }
+  ],
+  "workspace": "artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace",
+  "pytest_exit_code": 0,
+  "thread_id": "thread_f71b211ad2",
+  "versions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "local_edit": {
+    "instruction": "把第2个镜头改短到2秒，语气更活泼",
+    "from_version": 1,
+    "to_version": 2,
+    "regenerated_frames": [
+      "shot_02"
+    ],
+    "regenerated_audio": [
+      "shot_02"
+    ],
+    "reused_frames": 3,
+    "reused_audio": 3,
+    "trimmed_narrations": [],
+    "tone_scopes": [
+      {
+        "scope": "shot",
+        "shot_id": "shot_02",
+        "tone": "energetic"
+      }
+    ],
+    "export_recomposed": true
+  },
+  "landscape_edit": {
+    "instruction": "改用16:9横屏",
+    "from_version": 3,
+    "to_version": 4,
+    "regenerated_frames": [
+      "shot_01",
+      "shot_02",
+      "shot_03",
+      "shot_04"
+    ],
+    "regenerated_audio": [],
+    "reused_frames": 0,
+    "reused_audio": 4,
+    "trimmed_narrations": [],
+    "tone_scopes": [],
+    "export_recomposed": true
+  },
+  "old_artifact_hashes_preserved": 32,
+  "independent_cli_processes": 6,
+  "final_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v4\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v4\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v4\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v4\\preview.avi",
+    "video_frames_written": 88,
+    "total_duration_ms": 11000
+  },
+  "finished_at": "2026-12-11T13:02:40.303620+08:00"
+}

@@ -1,0 +1,55 @@
+{
+  "thread_id": "thread_f71b211ad2",
+  "status": "completed",
+  "steps_executed": 14,
+  "draft_id": "draft_f2617482b2",
+  "draft_version": 2,
+  "last_refinement": {
+    "instruction": "把第2个镜头改短到2秒，语气更活泼",
+    "from_version": 1,
+    "to_version": 2,
+    "regenerated_frames": [
+      "shot_02"
+    ],
+    "regenerated_audio": [
+      "shot_02"
+    ],
+    "reused_frames": 3,
+    "reused_audio": 3,
+    "trimmed_narrations": [],
+    "tone_scopes": [
+      {
+        "scope": "shot",
+        "shot_id": "shot_02",
+        "tone": "energetic"
+      }
+    ],
+    "export_recomposed": true
+  },
+  "critic_feedback": {
+    "passed": true,
+    "overall_score": 1.0,
+    "issues": [],
+    "suggestions": [],
+    "subscores": {
+      "schema": 1.0,
+      "duration": 1.0,
+      "compliance": 1.0,
+      "coverage": 1.0
+    }
+  },
+  "timeline_validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "render_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v2\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v2\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v2\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T130121057061+0800-day2-acceptance\\workspace\\renders\\draft_f2617482b2\\v2\\preview.avi",
+    "video_frames_written": 88,
+    "total_duration_ms": 11000
+  },
+  "planner_calls": []
+}

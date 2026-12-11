@@ -1,0 +1,11 @@
+colorama==0.4.6
+-e git+https://github.com/FishBall30/CutFlow-Agent.git@29dcaf1a0aa7baac330aac9f78d9b7e949f0ecfb#egg=cutflow_agent
+iniconfig==2.3.1
+numpy==2.5.2
+opencv-python==5.0.0.93
+packaging==26.4
+pillow==12.3.0
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==8.4.2
+setuptools==84.0.0

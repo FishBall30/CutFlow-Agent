@@ -1,0 +1,34 @@
+{
+  "thread_id": "thread_84073caaed",
+  "status": "completed",
+  "steps_executed": 12,
+  "draft_id": "draft_229a43d979",
+  "draft_version": 1,
+  "last_refinement": null,
+  "critic_feedback": {
+    "passed": true,
+    "overall_score": 1.0,
+    "issues": [],
+    "suggestions": [],
+    "subscores": {
+      "schema": 1.0,
+      "duration": 1.0,
+      "compliance": 1.0,
+      "coverage": 1.0
+    }
+  },
+  "timeline_validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "render_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T125506449150+0800-day2-acceptance\\workspace\\renders\\draft_229a43d979\\v1\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T125506449150+0800-day2-acceptance\\workspace\\renders\\draft_229a43d979\\v1\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T125506449150+0800-day2-acceptance\\workspace\\renders\\draft_229a43d979\\v1\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261211T125506449150+0800-day2-acceptance\\workspace\\renders\\draft_229a43d979\\v1\\preview.avi",
+    "video_frames_written": 96,
+    "total_duration_ms": 12000
+  },
+  "planner_calls": []
+}
