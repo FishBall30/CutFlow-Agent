@@ -1,0 +1,17 @@
+{
+  "kind": "corrupt_png",
+  "path": "frames\\c79519be34a1_shot_01_v2.png",
+  "sequence": "Corrupt pending v2 asset, persist explicit v2 approval, fail export, restore identical bytes, resume",
+  "original_sha256": "08265166d49b59a8606e30df6ebe2f526daf481947b33683c375409644fa2dde",
+  "original_bytes": 15728,
+  "corrupt_sha256": "7888527cffe12a23e1718af7bc443a5669cfdff8194939fae5efd5987725d97e",
+  "independent_decode_error": "UnidentifiedImageError",
+  "expected_error": {
+    "type": "RuntimeError",
+    "message": "MCP tool 'compose_timeline_video' failed after 3 attempts: cannot identify image file 'D:\\\\learning\\\\interview_prep\\\\projects\\\\CutFlow-Agent\\\\artifacts\\\\20261212T095521504289+0800-review-recovery\\\\frames\\\\c79519be34a1_shot_01_v2.png'"
+  },
+  "failed_checkpoint_status": "failed",
+  "approved_version": 2,
+  "approval_count_before_recovery": 2,
+  "restored_sha256": "08265166d49b59a8606e30df6ebe2f526daf481947b33683c375409644fa2dde"
+}

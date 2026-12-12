@@ -1,0 +1,22 @@
+{"thread_id": "review_92286a06af", "status": "paused", "version": 1, "critic_feedback": {"passed": true, "overall_score": 1.0, "issues": [], "suggestions": [], "subscores": {"schema": 1.0, "duration": 1.0, "compliance": 1.0, "coverage": 1.0}}, "review_status": "pending", "shots": [{"order": 1, "duration_ms": 3000, "narration": "旅行风景Vlog开。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\frames\\ae23a38a61c4_shot_01_r1.png"}, {"order": 2, "duration_ms": 3000, "narration": "旅行风景Vlog主。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\frames\\ae23a38a61c4_shot_02_r1.png"}, {"order": 3, "duration_ms": 3000, "narration": "旅行风景Vlog情。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\frames\\ae23a38a61c4_shot_03_r1.png"}, {"order": 4, "duration_ms": 3000, "narration": "旅行风景Vlog高。", "frame_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\frames\\ae23a38a61c4_shot_04_r1.png"}]}
+{
+  "thread_id": "review_92286a06af",
+  "status": "completed",
+  "version": 1,
+  "refinement": null,
+  "review_history": [
+    {
+      "decision": "approve",
+      "draft_version": 1,
+      "created_at": 1797040660.4508393
+    }
+  ],
+  "render_artifacts": {
+    "draft_json_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\renders\\draft_ea0e723400\\v1\\draft_content.json",
+    "srt_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\renders\\draft_ea0e723400\\v1\\subtitles.srt",
+    "master_audio_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\renders\\draft_ea0e723400\\v1\\master_audio.wav",
+    "preview_video_path": "D:\\learning\\interview_prep\\projects\\CutFlow-Agent\\artifacts\\20261212T095521504289+0800-review-recovery\\renders\\draft_ea0e723400\\v1\\preview.avi",
+    "video_frames_written": 96,
+    "total_duration_ms": 12000
+  }
+}

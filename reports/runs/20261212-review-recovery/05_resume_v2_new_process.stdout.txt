@@ -1,0 +1,1 @@
+{"status": "completed", "next_node": "__END__", "draft_version": 2, "review_history": [{"decision": "approve", "draft_version": 1, "created_at": 1797040660.4508393}, {"decision": "approve", "draft_version": 2, "created_at": 1797040661.1056995}]}

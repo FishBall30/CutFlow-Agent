@@ -1,5 +1,7 @@
 # CutFlow-Agent
 
+**12月12日新增证据**：[批准后出片失败与跨进程恢复](docs/experiments/review_recovery_2026-12-12.md)。干净实现`047963b`上76项测试通过；损坏v2素材后批准持久化、导出明确失败，恢复相同字节后新进程只重跑导出，审批数保持2、版本仍为v2，12个v1文件哈希不变。审批目前绑定版本而非文件内容摘要，该限制与预期失败日志一并保存。
+
 **复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [Day2逐步命令与原理](docs/day2_walkthrough.md) · [此前45项验证](docs/experiments/final_verification_2026-12-11.md) · [实测与边界对照](docs/eval_comparison.md)。已完成局部改稿、跨进程HITL及本地网关联调；外部LLM未测。
 
 **Day3与最终验收**：[质量门禁、显式审片和评测原理](docs/day3_walkthrough.md)。质量不合格且重规划预算耗尽时返回 `quality_rejected`，保留失败草稿及原因，禁止导出。人工审片的批准/拒绝绑定当前版本，修改后再次等待批准。`scripts/run_day3_acceptance.py` 保存全套测试、八步独立进程审片、媒体解码、历史资产哈希和144条离线消融轨迹；源码SHA及摘要在运行前后比对。

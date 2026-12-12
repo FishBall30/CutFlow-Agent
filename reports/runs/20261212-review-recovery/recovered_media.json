@@ -1,0 +1,24 @@
+{
+  "decoded_avi_frames": 96,
+  "avi_fps": 8.0,
+  "master_audio_ms": 12000.0,
+  "draft_duration_ms": 12000,
+  "artifacts": [
+    {
+      "path": "renders\\draft_ea0e723400\\v2\\draft_content.json",
+      "sha256": "02673e63d58b6a236d4067cba81edf35bb4b98a583c2707171925c412817384b"
+    },
+    {
+      "path": "renders\\draft_ea0e723400\\v2\\subtitles.srt",
+      "sha256": "7e3152b710abe436658d23391996e3baf2f1497535c1b73c5ff823b2dde04590"
+    },
+    {
+      "path": "renders\\draft_ea0e723400\\v2\\master_audio.wav",
+      "sha256": "8183c9e6eaffad4fec21c537e2a4570ced15eee22308503672c4e41a1177ec32"
+    },
+    {
+      "path": "renders\\draft_ea0e723400\\v2\\preview.avi",
+      "sha256": "0acfd2d184419a62aeca82aac18818467fcbbab4871ade7c2bf3027010bb4d65"
+    }
+  ]
+}

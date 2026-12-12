@@ -1,0 +1,50 @@
+[
+  {
+    "path": "frames\\ae23a38a61c4_shot_01_r1.png",
+    "sha256": "22fa89b9f4e859abaebd942299c7cb097f80d05e590694c05c3137f13327469d"
+  },
+  {
+    "path": "audio\\ae23a38a61c4_shot_01_r1.wav",
+    "sha256": "8bdd2f7fcd45a93e46e928f3f330b20e9ac24b998d98e760d1290517a47287f7"
+  },
+  {
+    "path": "frames\\ae23a38a61c4_shot_02_r1.png",
+    "sha256": "fadf18f7e5b197023ff3fb419461cdaac45ee503353dc308f163affe6ef53dfc"
+  },
+  {
+    "path": "audio\\ae23a38a61c4_shot_02_r1.wav",
+    "sha256": "4f07d297b48ebaa52809ffbad8d51af9c5a656ba6b501796896c1e809da7b308"
+  },
+  {
+    "path": "frames\\ae23a38a61c4_shot_03_r1.png",
+    "sha256": "5eaf83ba10a873b400fc42da044b5d34b3f9b480a548dd9dafe4aab3508d2e6e"
+  },
+  {
+    "path": "audio\\ae23a38a61c4_shot_03_r1.wav",
+    "sha256": "809ca303f8d9aaf21cdda3484d1af1c317542cc392c219c18413e7a5882d1482"
+  },
+  {
+    "path": "frames\\ae23a38a61c4_shot_04_r1.png",
+    "sha256": "2dac60cb722f26dafe2048746f72a24d072d98c76f1db90e5c84d5da8cd8db83"
+  },
+  {
+    "path": "audio\\ae23a38a61c4_shot_04_r1.wav",
+    "sha256": "7d91e2924ab8f7a0a2a9dab9236111763100e66820604ffdebaf6a42a31c90e6"
+  },
+  {
+    "path": "renders\\draft_ea0e723400\\v1\\draft_content.json",
+    "sha256": "629730220e8d2332c176ead3df6901e1f26881113f1398bfb0ec58db8c817b2b"
+  },
+  {
+    "path": "renders\\draft_ea0e723400\\v1\\subtitles.srt",
+    "sha256": "9e2fcb893b3e48a4fda83ee6ac828f1ef1ba5c7505c7c294c22b625a4d94d599"
+  },
+  {
+    "path": "renders\\draft_ea0e723400\\v1\\master_audio.wav",
+    "sha256": "37a2ee9be635ab6a592b7e01d989eb3418bb75320dc679a2e655044f3050074e"
+  },
+  {
+    "path": "renders\\draft_ea0e723400\\v1\\preview.avi",
+    "sha256": "ad3a4782a033b39e914c52b27808ac651b6a760042ffea27759ff2e8e46f7e88"
+  }
+]
